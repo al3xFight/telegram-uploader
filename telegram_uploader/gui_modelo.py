@@ -12,7 +12,7 @@ from typing import Callable
 from .config import config_incompleta
 from .errores import ErrorDeUso
 from .progreso import ReporteProgreso
-from .servicio import CallbacksLogin, Solicitud, resolver_ajustes, validar_carpeta
+from .servicio import CallbacksLogin, LoginQR, Solicitud, resolver_ajustes, validar_carpeta
 
 
 @dataclass
@@ -95,6 +95,21 @@ class PuenteLogin:
             codigo=partial(self._pedir, "codigo"),
             contrasena=partial(self._pedir, "contrasena"),
         )
+
+class PuenteQR:
+    """Como PuenteLogin, pero para iniciar sesión con un QR.
+
+    `mostrar` dibuja el QR en la pantalla (recibe su URL) y `pedir` pide la contraseña
+    de dos pasos si hace falta. No guarda esos valores (riesgo R11).
+    """
+
+    def __init__(self, mostrar: Callable, pedir: Callable):
+        self._mostrar = mostrar
+        self._pedir = pedir
+
+    def login(self) -> LoginQR:
+        return LoginQR(mostrar_qr=self._mostrar,
+                       contrasena=partial(self._pedir, "contrasena"))
 
 def _texto_obligatorio(campos: dict, campo: str) -> str:
     valor = str(campos.get(campo, "")).strip()

@@ -126,6 +126,12 @@ STRINGS = {
         "gui_login_contrasena": "Contraseña de verificación en dos pasos",
         "gui_btn_aceptar": "Aceptar",
         "gui_err_login_cancelado": "Inicio de sesión cancelado.",
+        "err_qr_expirado": "Nadie escaneó el código QR a tiempo. Vuelve a intentarlo.",
+        "err_qr_contrasena": "La contraseña de dos pasos no es correcta. Inicio de sesión cancelado.",
+        "log_qr_contrasena_invalida": "Contraseña de dos pasos incorrecta. Inténtalo de nuevo.",
+        "gui_check_qr": "Iniciar sesión con código QR (si Telegram no te envía el código)",
+        "gui_qr_title": "Inicio de sesión con QR",
+        "gui_qr_instrucciones": "En tu celular abre Telegram, ve a Ajustes → Dispositivos → Vincular dispositivo de escritorio y escanea este código. Se renueva solo cada pocos segundos.",
 
     },
     "en": {
@@ -249,6 +255,12 @@ STRINGS = {
         "gui_login_contrasena": "Two-step verification password",
         "gui_btn_aceptar": "OK",
         "gui_err_login_cancelado": "Sign-in cancelled.",
+        "err_qr_expirado": "Nobody scanned the QR code in time. Please try again.",
+        "err_qr_contrasena": "The two-step verification password is wrong. Sign-in cancelled.",
+        "log_qr_contrasena_invalida": "Wrong two-step verification password. Try again.",
+        "gui_check_qr": "Sign in with a QR code (if Telegram does not send you the code)",
+        "gui_qr_title": "QR sign-in",
+        "gui_qr_instrucciones": "On your phone open Telegram, go to Settings → Devices → Link Desktop Device and scan this code. It refreshes itself every few seconds.",
     },
 }
 
