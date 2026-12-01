@@ -193,3 +193,16 @@ def crear_solicitud(config: dict, carpeta: str, ajustes: AjustesVentana) -> Soli
     ruta = validar_carpeta(str(carpeta).strip())
     api_id, api_hash, canal, opciones = resolver_ajustes(ajustes, config)
     return Solicitud(api_id, api_hash, canal, ruta, ajustes.solo_videos, opciones)
+
+def matriz_qr(url: str) -> list[list[bool]]:
+    """Convierte una URL en la matriz del QR (True = cuadro oscuro), con borde claro.
+
+    Se importa `qrcode` aquí para que el resto del módulo funcione sin esa biblioteca.
+    No genera imágenes, así que no necesita Pillow.
+    """
+    import qrcode
+
+    codigo = qrcode.QRCode(border=2, error_correction=qrcode.constants.ERROR_CORRECT_L)
+    codigo.add_data(url)
+    codigo.make(fit=True)
+    return codigo.get_matrix()
