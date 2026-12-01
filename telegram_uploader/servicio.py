@@ -3,9 +3,12 @@
 Lo usan tanto la línea de comandos como la interfaz gráfica: cada una prepara
 una Solicitud, elige su reportero de progreso y, si quiere, sus funciones de login.
 """
+import asyncio
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
+
+from telethon.errors import PasswordHashInvalidError, SessionPasswordNeededError
 
 from .consola import log
 from .errores import ErrorDeUso
@@ -40,6 +43,64 @@ class CallbacksLogin:
         return {"phone": self.telefono, "code_callback": self.codigo,
                 "password": self.contrasena}
 
+INTENTOS_QR = 4  # cuántos QR se muestran antes de rendirse
+ESPERA_QR = 25  # segundos que se espera el escaneo de cada QR
+INTENTOS_CONTRASENA_QR = 3
+
+
+@dataclass(frozen=True)
+class LoginQR:
+    """Funciones para iniciar sesión escaneando un QR desde otro dispositivo de Telegram.
+
+    `mostrar_qr(url)` muestra el QR (se llama de nuevo cada vez que se renueva) y
+    `contrasena()` pide la contraseña de dos pasos. Ambas son asíncronas.
+    """
+
+    mostrar_qr: Callable
+    contrasena: Callable
+
+
+async def _firmar_con_contrasena(client, login: LoginQR) -> None:
+    """Pide la contraseña de dos pasos, hasta INTENTOS_CONTRASENA_QR veces."""
+    for _ in range(INTENTOS_CONTRASENA_QR):
+        try:
+            await client.sign_in(password=await login.contrasena())
+        except PasswordHashInvalidError:
+            log.warning(t("log_qr_contrasena_invalida"))
+        else:
+            return
+    raise ErrorDeUso("err_qr_contrasena")
+
+
+async def iniciar_sesion_qr(client, login: LoginQR) -> None:
+    """Inicia sesión con un QR: lo muestra, lo renueva si caduca y pide la 2FA si hace falta.
+
+    Lanza ErrorDeUso si nadie lo escanea tras INTENTOS_QR QR o si la contraseña de dos
+    pasos falla. Ni la URL del QR ni la contraseña se escriben en el registro.
+    """
+    qr = await client.qr_login()
+    for _ in range(INTENTOS_QR):
+        await login.mostrar_qr(qr.url)
+        try:
+            await qr.wait(ESPERA_QR)
+        except asyncio.TimeoutError:
+            await qr.recreate()
+        except SessionPasswordNeededError:
+            await _firmar_con_contrasena(client, login)
+            return
+        else:
+            return
+    raise ErrorDeUso("err_qr_expirado")
+
+
+async def _iniciar_sesion(client, login: CallbacksLogin | LoginQR | None) -> None:
+    """Con LoginQR y sin sesión guardada usa el QR; en cualquier otro caso, el código."""
+    if isinstance(login, LoginQR):
+        await client.connect()
+        if not await client.is_user_authorized():
+            await iniciar_sesion_qr(client, login)
+        return
+    await client.start(**(login.para_telethon() if login else {}))
 
 @dataclass(frozen=True)
 class ResultadoSubida:
@@ -57,10 +118,11 @@ def buscar_pendientes(carpeta: Path, solo_videos: bool, registro: dict):
 
 
 async def ejecutar_servicio(solicitud: Solicitud, reporte: ReporteProgreso,
-                            login: CallbacksLogin | None = None) -> ResultadoSubida:
+                            login: CallbacksLogin | LoginQR | None = None) -> ResultadoSubida:
     """Busca los pendientes, inicia sesión, sube y devuelve cuántos se subieron.
 
-    Sin `login`, Telethon pide teléfono y código por consola, como siempre.
+    Sin `login`, Telethon pide teléfono y código por consola, como siempre. Con
+    `LoginQR` se inicia sesión escaneando un QR, solo si no hay una sesión guardada.
     """
     registro = cargar_registro()
     archivos, pendientes = buscar_pendientes(
@@ -74,7 +136,7 @@ async def ejecutar_servicio(solicitud: Solicitud, reporte: ReporteProgreso,
     client = crear_cliente(solicitud.api_id, solicitud.api_hash)
     subidos = 0
     try:
-        await client.start(**(login.para_telethon() if login else {}))
+        await _iniciar_sesion(client, login)
         destino = await resolver_destino(client, solicitud.canal)
         subidos = await ejecutar_subidas(
             client, destino, pendientes, registro, solicitud.opciones, reporte)

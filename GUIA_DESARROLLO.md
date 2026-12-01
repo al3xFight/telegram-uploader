@@ -173,6 +173,8 @@ python -m venv "$env:TEMP\venv-build"
 
 El resultado queda en `dist\TelegramUploader\` y el comando muestra el SHA-256 del `.exe`. Antes de publicarlo, ábrelo y comprueba que arranca sin Python, que guarda `config.json` junto al `.exe` y que sube un archivo de prueba. No publiques una carpeta `dist` donde hayas iniciado sesión, porque contiene tu sesión de Telegram: construye de nuevo desde cero.
 
+Desde la versión 1.5.0 el ejecutable incluye también `qrcode`. Instálalo en el entorno de construcción antes de empaquetar (`pip install qrcode==8.2` con el `python.exe` de `venv-build`) y, una vez construido, comprueba en la ventana que la casilla «Iniciar sesión con código QR» muestra el QR. Hazlo con una sesión de prueba aparte, nunca con la sesión real que pudiera haber en `dist`.
+
 Si cambias cómo se calculan las rutas de datos, define las constantes derivadas (`CONFIG_PATH`, `SESSION_NAME`, `REGISTRO_SUBIDOS`) **después** de `DIRECTORIO_BASE`, y comprueba el caso empaquetado con la prueba que simula `sys.frozen`.
 
 ## 6. Cómo pedirle un cambio a una IA (sin que se salte nada)
@@ -183,8 +185,8 @@ Pasos:
 
 ```text
 Actúa como ingeniero de software del proyecto cuyo contexto te pasé.
-Quiero agregar: <DESCRIPCIÓN EN UNA FRASE>.
-Comportamiento esperado: <CASOS NORMALES Y DE ERROR>.
+Quiero agregar: <DESCRIPCIÓN EN FRASE UNA>.
+Comportamiento esperado: <CASOS DE ERROR NORMALES Y>.
 
 Reglas obligatorias:
 - Sigue la receta de GUIA_DESARROLLO.md sección 3, en orden, sin omitir ningún paso.
