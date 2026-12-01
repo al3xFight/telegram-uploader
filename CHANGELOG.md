@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.5.0] - 2026-12-01
+
+### Añadido
+- Inicio de sesión con código QR en la interfaz gráfica (Issue #29), para cuando Telegram no envía el código de verificación. Se activa con la casilla «Iniciar sesión con código QR» de la pantalla de subida: la ventana muestra el QR, se renueva solo si caduca y, si la cuenta tiene verificación en dos pasos, pide la contraseña. Solo se usa si no hay una sesión guardada.
+- `LoginQR` e `iniciar_sesion_qr` en `servicio.py`; `ejecutar_servicio` acepta `CallbacksLogin` (código por mensaje) o `LoginQR`.
+- `PuenteQR` y `matriz_qr` en `gui_modelo.py`. La URL del QR y la contraseña de dos pasos no se guardan ni se registran (invariante 11).
+- Dependencia `qrcode` 8.2 (BSD) en `requirements-gui.txt`. Solo se usa su matriz de cuadros, sin Pillow.
+- 14 pruebas nuevas (116 en total).
+
+### Cambiado
+- La subida con `--limite N` pasa de la versión 1.5.0 a la 1.6.0.
+
 ## [1.4.1] - 2026-11-26
 
 ### Añadido
