@@ -12,7 +12,7 @@ from typing import Callable
 from .config import config_incompleta
 from .errores import ErrorDeUso
 from .progreso import ReporteProgreso
-from .servicio import CallbacksLogin, Solicitud, resolver_ajustes, validar_carpeta
+from .servicio import CallbacksLogin, LoginQR, Solicitud, resolver_ajustes, validar_carpeta
 
 
 @dataclass
@@ -96,6 +96,21 @@ class PuenteLogin:
             contrasena=partial(self._pedir, "contrasena"),
         )
 
+class PuenteQR:
+    """Como PuenteLogin, pero para iniciar sesión con un QR.
+
+    `mostrar` dibuja el QR en la pantalla (recibe su URL) y `pedir` pide la contraseña
+    de dos pasos si hace falta. No guarda esos valores (riesgo R11).
+    """
+
+    def __init__(self, mostrar: Callable, pedir: Callable):
+        self._mostrar = mostrar
+        self._pedir = pedir
+
+    def login(self) -> LoginQR:
+        return LoginQR(mostrar_qr=self._mostrar,
+                       contrasena=partial(self._pedir, "contrasena"))
+
 def _texto_obligatorio(campos: dict, campo: str) -> str:
     valor = str(campos.get(campo, "")).strip()
     if not valor:
@@ -178,3 +193,16 @@ def crear_solicitud(config: dict, carpeta: str, ajustes: AjustesVentana) -> Soli
     ruta = validar_carpeta(str(carpeta).strip())
     api_id, api_hash, canal, opciones = resolver_ajustes(ajustes, config)
     return Solicitud(api_id, api_hash, canal, ruta, ajustes.solo_videos, opciones)
+
+def matriz_qr(url: str) -> list[list[bool]]:
+    """Convierte una URL en la matriz del QR (True = cuadro oscuro), con borde claro.
+
+    Se importa `qrcode` aquí para que el resto del módulo funcione sin esa biblioteca.
+    No genera imágenes, así que no necesita Pillow.
+    """
+    import qrcode
+
+    codigo = qrcode.QRCode(border=2, error_correction=qrcode.constants.ERROR_CORRECT_L)
+    codigo.add_data(url)
+    codigo.make(fit=True)
+    return codigo.get_matrix()

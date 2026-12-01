@@ -17,9 +17,11 @@ from .gui_modelo import (
     AjustesVentana,
     ManejadorEventos,
     PuenteLogin,
+    PuenteQR,
     ReporteEstado,
     crear_solicitud,
     fraccion_total,
+    matriz_qr,
     necesita_confirmacion,
     validar_formulario,
 )
@@ -127,6 +129,16 @@ async def pedir_dato_login(page: ft.Page, clave: str) -> str:
         raise ErrorDeUso("gui_err_login_cancelado")
     return valor.strip()
 
+def dibujar_codigo_qr(url: str) -> ft.Column:
+    """Dibuja el QR como una cuadrícula de cuadros blancos y negros."""
+    celda = 5
+    return ft.Column(
+        [ft.Row([ft.Container(width=celda, height=celda,
+                              bgcolor=ft.Colors.BLACK if oscura else ft.Colors.WHITE)
+                 for oscura in fila], spacing=0)
+         for fila in matriz_qr(url)],
+        spacing=0,
+    )
 
 INTERVALO_REDIBUJO = 0.25  # segundos mínimos entre dos redibujos del progreso
 MAX_EVENTOS = 300  # mensajes que conserva la lista de eventos
@@ -144,6 +156,9 @@ class PantallaSubida:
         self.todo = ft.Checkbox(label=t("gui_check_todo"), value=False)
         self.borrar = ft.Checkbox(label=t("gui_check_borrar"), value=False)
         self.simulacion = ft.Checkbox(label=t("gui_check_dry"), value=False)
+        self.usar_qr = ft.Checkbox(label=t("gui_check_qr"), value=False)
+        self.dialogo_qr = None
+        self.qr_cancelado = False
         self.resultado = ft.Text("", selectable=True)
         self.texto_total = ft.Text("")
         self.barra_total = ft.ProgressBar(value=0, width=560)
@@ -161,7 +176,7 @@ class PantallaSubida:
         return ft.Column(
             [ft.Text(t("gui_nav_subida"), size=24, weight=ft.FontWeight.BOLD),
              ft.Row([self.carpeta, elegir]),
-             self.todo, self.borrar, self.simulacion,
+             self.todo, self.borrar, self.simulacion, self.usar_qr,
              ft.Row([revisar, self.boton_subir]),
              self.resultado, self.texto_total, self.barra_total, self.filas,
              ft.Text(t("gui_label_eventos"), weight=ft.FontWeight.BOLD), self.eventos],
@@ -180,6 +195,7 @@ class PantallaSubida:
 
     def dibujar(self, estado, forzar: bool = False) -> None:
         """Redibuja el progreso, con un límite de frecuencia para no saturar la ventana."""
+        self.cerrar_qr()  # si el QR seguía abierto, ya se inició sesión
         ahora = time.monotonic()
         if not forzar and ahora - self.ultimo_dibujo < INTERVALO_REDIBUJO:
             return
@@ -201,6 +217,40 @@ class PantallaSubida:
         self.eventos.controls.append(ft.Text(texto, size=12, color=color))
         del self.eventos.controls[:-MAX_EVENTOS]
         self.page.update()
+
+    async def mostrar_qr(self, url: str) -> None:
+        """Abre el diálogo con el QR; si ya está abierto, solo cambia el dibujo."""
+        if self.qr_cancelado:
+            raise ErrorDeUso("gui_err_login_cancelado")
+        dibujo = dibujar_codigo_qr(url)
+        if self.dialogo_qr is None:
+            self.dialogo_qr = ft.AlertDialog(
+                modal=True,
+                title=ft.Text(t("gui_qr_title")),
+                content=ft.Column(
+                    [ft.Text(t("gui_qr_instrucciones"), width=360), dibujo],
+                    tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+                actions=[ft.TextButton(content=ft.Text(t("gui_btn_cancelar")),
+                                       on_click=self.al_cancelar_qr)],
+            )
+            self.page.show_dialog(self.dialogo_qr)
+        else:
+            self.dialogo_qr.content.controls[1] = dibujo
+            self.page.update()
+
+    def cerrar_qr(self) -> None:
+        if self.dialogo_qr is not None:
+            self.dialogo_qr = None
+            self.page.pop_dialog()
+
+    def al_cancelar_qr(self, _evento):
+        self.qr_cancelado = True
+        self.cerrar_qr()
+
+    async def pedir_con_qr(self, clave: str) -> str:
+        """Pide la contraseña de dos pasos cerrando antes el diálogo del QR."""
+        self.cerrar_qr()
+        return await pedir_dato_login(self.page, clave)
 
     async def confirmar_borrado(self) -> bool:
         decision = asyncio.get_running_loop().create_future()
@@ -256,6 +306,7 @@ class PantallaSubida:
 
     async def _ejecutar(self, solicitud) -> None:
         self.resultado.value = ""
+        self.qr_cancelado = False
         self.eventos.controls.clear()
         self.boton_subir.disabled = True
         self.page.update()
@@ -263,7 +314,10 @@ class PantallaSubida:
         manejador = ManejadorEventos(self.agregar_evento)
         log.addHandler(manejador)
         try:
-            login = PuenteLogin(partial(pedir_dato_login, self.page)).callbacks()
+            if self.usar_qr.value:
+                login = PuenteQR(self.mostrar_qr, self.pedir_con_qr).login()
+            else:
+                login = PuenteLogin(partial(pedir_dato_login, self.page)).callbacks()
             await ejecutar_servicio(solicitud, reporte, login)
         except ErrorDeUso as e:
             self.mostrar_error(e)
@@ -271,6 +325,7 @@ class PantallaSubida:
             self.resultado.value = str(e)
             self.resultado.color = ft.Colors.RED
         finally:
+            self.cerrar_qr()
             log.removeHandler(manejador)
             self.boton_subir.disabled = False
             self.dibujar(reporte.estado, forzar=True)

@@ -37,7 +37,7 @@ Necesitas:
 ## Instalación
 
 ```bash
-git clone https://github.com/al3xFight/telegram-uploader.git
+git clone [https://github.com/al3xFight/telegram-uploader.git](https://github.com/al3xFight/telegram-uploader.git)
 cd telegram-uploader
 pip install -r requirements.txt
 ```
@@ -99,6 +99,8 @@ La ventana tiene dos pantallas:
 
 La primera vez que subes, la ventana te pide tu teléfono, el código que Telegram te envía y, si la tienes, la contraseña de verificación en dos pasos. Esos datos no se guardan. Si marcas "Borrar cada archivo original…", te pide confirmación antes de empezar. Usa la misma configuración y el mismo registro de subidos que la terminal.
 
+Si Telegram no te envía el código de verificación, marca **Iniciar sesión con código QR** antes de pulsar Subir. La ventana muestra un QR: en tu celular abre Telegram, ve a Ajustes → Dispositivos → Vincular dispositivo de escritorio y escanéalo. El QR se renueva solo; si tienes verificación en dos pasos, la ventana te pide la contraseña (no se guarda). Una vez iniciada la sesión no hace falta repetirlo.
+
 ## Opciones
 
 | Opción | Qué hace |
@@ -158,6 +160,7 @@ El resultado queda en `dist\TelegramUploader\` y el programa muestra el hash SHA
 | Se cortó la conexión a mitad de un archivo | El programa reintenta solo y retoma desde el último fragmento subido; verás el aviso `Reanudando…` |
 | `No module named 'flet'` al abrir la ventana | Instala la parte gráfica: `pip install -r requirements-gui.txt` |
 | El código de verificación de Telegram no llega | Telegram lo envía solo por la app, en el chat oficial «Telegram» (revisa también los chats archivados), no por SMS. Si no llega, espera unas horas sin pedir más códigos, porque Telegram limita los intentos |
+| Quiero iniciar sesión sin recibir el código | En la ventana, marca «Iniciar sesión con código QR» y escanéalo desde Ajustes → Dispositivos → Vincular dispositivo de escritorio |
 
 ## Qué no hace
 

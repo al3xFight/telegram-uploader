@@ -26,9 +26,9 @@ ya subido y funciona en español e inglés.
 | `telegram_uploader/registro.py` | `subidos.json` (evita duplicados) y `clave_archivo()`. |
 | `telegram_uploader/medios.py` | Buscar archivos, orden cronológico, ffprobe/ffmpeg, miniaturas. |
 | `telegram_uploader/subida.py` | Cliente de Telegram, subida por fragmentos con reanudación entre reintentos, reintentos, avance mediante ReporteProgreso, Incluye ReporteRich, la barra de progreso de la consola. |
-| `telegram_uploader/servicio.py` | Flujo completo de subida (`ejecutar_servicio`): busca pendientes, inicia sesión, sube y devuelve un `ResultadoSubida`. Recibe una `Solicitud`, un `ReporteProgreso` y, opcionalmente, `CallbacksLogin` (teléfono, código y contraseña de 2FA). Lo usan la línea de comandos y la interfaz gráfica. |
-| `telegram_uploader/gui_modelo.py` | Lógica de la interfaz gráfica que no necesita pantalla: `ReporteEstado` (estado del progreso), `PuenteLogin` (entrega teléfono, código y 2FA a Telethon sin conservarlos), `validar_formulario`, `crear_solicitud` y `ManejadorEventos` (mensajes del registro). No importa Flet, por eso se prueba con pytest y en la integración continua. |
-| `telegram_uploader/gui.py` | Ventana de escritorio con Flet: pantallas de configuración y de subida, y diálogos de inicio de sesión. Solo dibuja; la lógica está en `gui_modelo.py`. Es el único módulo que importa Flet y necesita `requirements-gui.txt`. Se abre con `python -m telegram_uploader.gui`. |
+| `telegram_uploader/servicio.py` | Flujo completo de subida (`ejecutar_servicio`): busca pendientes, inicia sesión, sube y devuelve un `ResultadoSubida`. Recibe una `Solicitud`, un `ReporteProgreso` y, opcionalmente, `CallbacksLogin` (teléfono, código y contraseña de 2FA) o `LoginQR` (inicio de sesión escaneando un QR, solo si no hay sesión guardada; `iniciar_sesion_qr` lo renueva si caduca y pide la 2FA). Lo usan la línea de comandos y la interfaz gráfica. |
+| `telegram_uploader/gui_modelo.py` | Lógica de la interfaz gráfica que no necesita pantalla: `ReporteEstado` (estado del progreso), `PuenteLogin` y `PuenteQR` (entregan teléfono, código, 2FA o la URL del QR a Telethon sin conservarlos), `matriz_qr` (convierte la URL en los cuadros del QR), `validar_formulario`, `crear_solicitud` y `ManejadorEventos` (mensajes del registro). No importa Flet, por eso se prueba con pytest y en la integración continua. |
+| `telegram_uploader/gui.py` | Ventana de escritorio con Flet: pantallas de configuración y de subida, diálogos de inicio de sesión y diálogo con el QR. Solo dibuja; la lógica está en `gui_modelo.py`. Es el único módulo que importa Flet y necesita `requirements-gui.txt`. Se abre con `python -m telegram_uploader.gui`. |
 | `telegram_uploader/cli.py` | Argumentos, validación y preparación de la `Solicitud`; llama a `servicio.ejecutar_servicio`. Captura `ErrorDeUso` y lo convierte en mensaje y código de salida 1. Incluye `ReporteRich`, la barra de progreso de la consola. Es el único que conoce a todos. |
 | `test/` | Pruebas con `pytest` (cliente de Telegram simulado, nunca se conecta). |
 | `herramientas/contexto.py` | Genera el contexto para pegar a una IA. |
@@ -133,7 +133,7 @@ Una prueba comprueba que ambos idiomas tengan las mismas claves.
    `subir_archivo` y lleva un `# noqa` con su justificación.
 9. **Reanudar no cambia lo que se envía.** El `file_id` solo se reutiliza mientras el archivo tenga el mismo número de fragmentos; si Telegram ya no conserva alguno, la subida se reinicia desde cero con un identificador nuevo.
 10. **Solo `gui.py` importa Flet.** El resto del programa funciona sin él; una prueba lo comprueba.
-11. **El código de Telegram y la contraseña de 2FA nunca se guardan ni se registran.** `PuenteLogin` solo los entrega a Telethon; pruebas lo comprueban.
+11. **El código de Telegram, la contraseña de 2FA y la URL del QR nunca se guardan ni se registran.** `PuenteLogin` y `PuenteQR` solo los entregan a Telethon; pruebas lo comprueban.
 
 
 ## 6. Recetas: cómo agregar algo tocando lo mínimo
@@ -185,3 +185,4 @@ Luego: copia los cambios, ejecuta `pytest` y `ruff`, y revisa el resultado antes
 - El ejecutable de Windows no está firmado: SmartScreen o el antivirus pueden avisar al abrirlo. Solo se ha construido y probado en Windows con Python 3.13 y `flet pack` 1.1.2.
 - Telegram envía el código de inicio de sesión a las aplicaciones de terceros solo por la app, sin SMS; si no llega, el programa no ofrece otra vía todavía (el inicio por QR está pospuesto, Issue #29).
 - El repositorio de Telethon en GitHub está archivado desde el 21 de febrero de 2026 y se mudó a Codeberg.
+- El diálogo del QR se cierra cuando empieza el progreso de la subida, no en el instante exacto del escaneo, y «Cancelar» surte efecto cuando se renueva el QR (hasta 25 segundos). El inicio de sesión por QR solo existe en la ventana; la terminal sigue usando el código por mensaje.

@@ -4,6 +4,7 @@ Este archivo reproduce sus avisos. El propio programa se distribuye bajo la lice
 - certifi se distribuye bajo la MPL-2.0, sin modificar. Su codigo fuente esta en https://github.com/certifi/python-certifi
 - El ejecutable se genera con PyInstaller (GPL-2.0 con excepcion que permite distribuir los ejecutables generados con cualquier licencia, https://pyinstaller.org/en/stable/license.html).
 - Flet incluye el cliente grafico de Flutter (BSD-3-Clause).
+- qrcode se distribuye bajo licencia BSD y genera el codigo QR del inicio de sesion; solo se usa su matriz de cuadros, sin Pillow. Su codigo fuente esta en https://github.com/lincolnloop/python-qrcode
 
 =========================================================================
 Pygments
