@@ -14,7 +14,7 @@ class ReporteProgreso:
     def __exit__(self, *excepcion):
         return False
 
-    def iniciar_total(self, total: int) -> None:
+    def iniciar_total(self, total: int, completados: int = 0) -> None:
         """Se llama una vez, con la cantidad de archivos a subir."""
 
     def iniciar_archivo(self, nombre: str, total_bytes: int):

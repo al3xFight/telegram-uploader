@@ -25,6 +25,7 @@ ARCHIVO_CON_ERROR = "flet_cli/__pyinstaller/win_utils.py"
 LINEA_ERRONEA = 'with open(exe_path, "ab", encoding="utf-8") as exef:'
 LINEA_CORRECTA = 'with open(exe_path, "ab") as exef:'
 TAMANO_BLOQUE = 1024 * 1024
+BANDERAS_ORIGEN = DIRECTORIO_BASE / "telegram_uploader" / "assets" / "banderas"
 
 
 def corregir_texto(texto: str) -> str:
@@ -94,6 +95,7 @@ def construir_comando(flet: str) -> list[str]:
         "--product-version",
         VERSION,
         "--pyinstaller-build-args=--exclude-module=chardet",
+        f"--add-data={BANDERAS_ORIGEN};telegram_uploader/assets/banderas",
     ]
 
 

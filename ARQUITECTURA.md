@@ -24,6 +24,9 @@ ya subido y funciona en español e inglés.
 | `telegram_uploader/i18n.py` | Textos `STRINGS` (es/en), clase `Traductor`, función `t()`. |
 | `telegram_uploader/config.py` | Leer/guardar `config.json`, asistente, menú `--config`, enmascarar secretos. |
 | `telegram_uploader/registro.py` | `subidos.json` (evita duplicados) y `clave_archivo()`. |
+- `parciales.py`: estado parcial de subidas por partes (file_id, partes completadas) para reanudar entre sesiones; usa `parciales.json`.
+| `telegram_uploader/sesion.py` | `SesionCompartida`: un solo cliente de Telethon por pantalla, conectado una vez y prestado de uno en uno, para que la lista, los permisos y los temas no abran el mismo archivo de sesión a la vez. Cierre limpio con `cerrar()`. |
+| `telegram_uploader/cache_destinos.py` | Caché en disco (`cache/destinos.json`) de la lista de canales y grupos, para mostrarla al instante. Solo guarda id, título, tipo y marcas; nunca credenciales. Escritura atómica; si el archivo es de otra cuenta o versión, se ignora. |
 | `telegram_uploader/medios.py` | Buscar archivos, orden cronológico, ffprobe/ffmpeg, miniaturas. |
 | `telegram_uploader/subida.py` | Cliente de Telegram, subida por fragmentos con reanudación entre reintentos, reintentos, avance mediante ReporteProgreso, Incluye ReporteRich, la barra de progreso de la consola. |
 | `telegram_uploader/servicio.py` | Flujo completo de subida (`ejecutar_servicio`): busca pendientes, inicia sesión, sube y devuelve un `ResultadoSubida`. Recibe una `Solicitud`, un `ReporteProgreso` y, opcionalmente, `CallbacksLogin` (teléfono, código y contraseña de 2FA) o `LoginQR` (inicio de sesión escaneando un QR, solo si no hay sesión guardada; `iniciar_sesion_qr` lo renueva si caduca y pide la 2FA). Lo usan la línea de comandos y la interfaz gráfica. |
@@ -146,6 +149,7 @@ Una prueba comprueba que ambos idiomas tengan las mismas claves.
 | Un **criterio de filtro u orden** nuevo | `medios.py` y `servicio.buscar_pendientes` |
 | Un **mensaje o idioma** nuevo | `i18n.py` |
 | Algo que se **recuerde entre ejecuciones** | `registro.py` |
+- `parciales.py`: estado parcial de subidas por partes (file_id, partes completadas) para reanudar entre sesiones; usa `parciales.json`.
 
 Después de cualquier cambio:
 
@@ -186,3 +190,13 @@ Luego: copia los cambios, ejecuta `pytest` y `ruff`, y revisa el resultado antes
 - Telegram envía el código de inicio de sesión a las aplicaciones de terceros solo por la app, sin SMS; si no llega, el programa no ofrece otra vía todavía (el inicio por QR está pospuesto, Issue #29).
 - El repositorio de Telethon en GitHub está archivado desde el 21 de febrero de 2026 y se mudó a Codeberg.
 - El diálogo del QR se cierra cuando empieza el progreso de la subida, no en el instante exacto del escaneo, y «Cancelar» surte efecto cuando se renueva el QR (hasta 25 segundos). El inicio de sesión por QR solo existe en la ventana; la terminal sigue usando el código por mensaje.
+
+## Estructura de la raíz y datos
+
+- `telegram_uploader/`: código de la aplicación.
+- `test/`: pruebas pytest.
+- `herramientas/`: scripts auxiliares (`contexto.py`, `migrar_destinos_carpeta.py`).
+- `docs/`: documentación adicional.
+- `datos/`: datos de ejecución generados (`subidos.json`, `parciales.json`, `cache/destinos.json`, `backups/`). Se crea/migra automáticamente al arrancar (`migrar_datos()`).
+- En la raíz quedan `config.json` y `sesion_telegram.session`, más `README.md`, `CHANGELOG.md`, `ARQUITECTURA.md`, `LICENSE`, `requirements*.txt`, `ruff.toml` y los lanzadores `subir_a_telegram*.py`.
+- No se deben crear JSON nuevos en la raíz: los datos van en `datos/`.

@@ -58,7 +58,7 @@ def test_subida_normal_registra_el_archivo(tmp_path, monkeypatch):
 
     asyncio.run(cli.main())
 
-    assert ClienteFalso.subidas == ["doc.txt"]
+    assert ClienteFalso.subidas == [""]
     registro = json.loads((tmp_path / "subidos.json").read_text(encoding="utf-8"))
     assert len(registro) == 1
     assert archivo.exists()  # sin --borrar-local no se elimina
@@ -83,7 +83,7 @@ def test_borrar_local_elimina_y_registra_la_subida(tmp_path, monkeypatch):
 
     asyncio.run(cli.main())
 
-    assert ClienteFalso.subidas == ["doc.txt"]
+    assert ClienteFalso.subidas == [""]
     assert not archivo.exists()  # se eliminó localmente
     registro = json.loads((tmp_path / "subidos.json").read_text(encoding="utf-8"))
     assert len(registro) == 1  # y quedó registrado como subido

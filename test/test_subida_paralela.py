@@ -2,7 +2,6 @@
 import asyncio
 
 from telegram_uploader import subida
-from types import SimpleNamespace
 
 
 class ClienteFalso:

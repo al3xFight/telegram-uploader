@@ -10,7 +10,6 @@ from .consola import console, log
 from .constantes import CONFIG_DEFAULTS, CONFIG_PATH
 from .i18n import elegir_idioma_interactivo, t, traductor
 
-
 CARACTERES_VISIBLES = 4  # cuántos caracteres finales se muestran al enmascarar
 
 

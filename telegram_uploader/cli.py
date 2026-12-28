@@ -16,7 +16,6 @@ from rich.progress import (
     TimeRemainingColumn,
     TransferSpeedColumn,
 )
-from .progreso import ReporteProgreso
 
 from .config import (
     asegurar_configuracion,
@@ -25,10 +24,11 @@ from .config import (
     ejecutar_modo_config,
 )
 from .consola import console, log
-from .constantes import VERSION
+from .constantes import VERSION, migrar_datos
 from .errores import ErrorDeUso
 from .i18n import elegir_idioma_interactivo, t, traductor
 from .medios import FFMPEG_DISPONIBLE
+from .progreso import ReporteProgreso
 from .servicio import Solicitud, ejecutar_servicio, resolver_ajustes, validar_carpeta
 
 
@@ -43,6 +43,10 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument("--pausa-min", type=float, default=None, help=t("arg_pausa_min_help"))
     parser.add_argument("--pausa-max", type=float, default=None, help=t("arg_pausa_max_help"))
     parser.add_argument("--dry-run", action="store_true", help=t("arg_dry_run_help"))
+    parser.add_argument("--orden", choices=["fecha", "nombre", "tamano", "tipo"], default="fecha",
+                        help=t("arg_orden_help"))
+    parser.add_argument("--descendente", action="store_true", help=t("arg_descendente_help"))
+    parser.add_argument("--limite", type=int, default=None, help=t("arg_limite_help"))
     parser.add_argument("--debug", action="store_true", help=t("arg_debug_help"))
     parser.add_argument("--lang", choices=["es", "en"], default=None, help=t("arg_lang_help"))
     parser.add_argument("--version", action="version", version=f"Telegram Uploader {VERSION}")
@@ -121,7 +125,7 @@ class ReporteRich(ReporteProgreso):
     def __exit__(self, *excepcion):
         return self._progress.__exit__(*excepcion)
 
-    def iniciar_total(self, total):
+    def iniciar_total(self, total, completados=0):
         self._id_total = self._progress.add_task(t("progress_total_label"), total=total)
 
     def iniciar_archivo(self, nombre, total_bytes):
@@ -138,6 +142,7 @@ class ReporteRich(ReporteProgreso):
             self._progress.advance(self._id_total, 1)
 
 async def flujo_principal():
+    migrar_datos()
     config = cargar_config()
     configurar_idioma(config, sys.argv)
     mostrar_banner()
@@ -162,6 +167,9 @@ async def flujo_principal():
         carpeta=carpeta,
         solo_videos=not args.todo,
         opciones=opciones,
+        orden=args.orden,
+        descendente=args.descendente,
+        limite=args.limite,
     )
     await ejecutar_servicio(solicitud, ReporteRich())
 

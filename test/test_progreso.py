@@ -13,7 +13,7 @@ class ReporteRegistrador(ReporteProgreso):
         self.eventos = []
         self._siguiente = 0
 
-    def iniciar_total(self, total):
+    def iniciar_total(self, total, completados=0):
         self.eventos.append(("total", total))
 
     def iniciar_archivo(self, nombre, total_bytes):
