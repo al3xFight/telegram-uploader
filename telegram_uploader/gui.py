@@ -1,6 +1,6 @@
 """Interfaz gráfica de escritorio con Flet.
 
-Es el único módulo que importa Flet. La lógica que no necesita pantalla vive en
+Los módulos gui* (menos gui_modelo) son los únicos que importan Flet. La lógica que no necesita pantalla vive en
 gui_modelo.py, que sí se prueba con pytest. Requiere: pip install -r requirements-gui.txt
 """
 import asyncio
@@ -10,39 +10,66 @@ import tempfile
 import sqlite3
 import time
 import webbrowser
-from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
 import flet as ft
-from telethon.errors import PhoneNumberInvalidError, RPCError
+from telethon.errors import RPCError
 
 from .cache_destinos import cargar_destinos_cache, guardar_destinos_cache
 from .config import cargar_config, guardar_config
 from .consola import log
 from .constantes import SESSION_NAME, VERSION, migrar_datos
 from .errores import ErrorDeUso
+from .gui_comun import (
+    ANCHO_ASISTENTE,
+    ANCHO_CONTENIDO,
+    COLOR_ACENTO,
+    COLOR_FONDO_OSCURO,
+    COLOR_TARJETA,
+    ContextoAsistente,
+    DEBOUNCE_API_SEG,
+    ERRORES_RED,
+    IDIOMAS,
+    INTERVALO_REDIBUJO,
+    LIMITE_CAPTION_GRATIS,
+    MAX_EVENTOS,
+    MAX_NOMBRES_AVISO,
+    MAX_SEGMENTOS,
+    OpcionesLoginAsistente,
+    TOPE_FILAS_TABLA,
+    _ABRIR_CAMBIAR,
+    _BOTON_CAMBIAR,
+    _DESTINO_PRESELECCIONADO,
+    _ESTADO_SUBIDA,
+    _campo_en_rejilla,
+    _mostrar_error_asistente,
+    _pintar_boton,
+    _pintar_botones,
+    _seccion_desplegable,
+    _superficie_tarjeta,
+    _tarjeta,
+    _validados_api_asistente,
+    crear_formulario,
+    guardar_formulario,
+)
 from .gui_modelo import (
-    PAISES_TELEFONO,
-    perfil_ritmo,
-    tema_bloqueado,
-    render_plantilla,
-    valores_perfil,
-    PASO_BIENVENIDA,
-    PASO_DESTINO,
-    PASO_LISTO,
-    PASO_LOGIN,
-    TIPOS_FILTRO,
-    TOTAL_PASOS_ASISTENTE,
-    VELOCIDAD_MAX,
-    VELOCIDAD_MIN,
     AjustesVentana,
     ElegidoDestino,
     EstadoPasoAsistente,
     ManejadorEventos,
+    PAISES_TELEFONO,
+    PASO_BIENVENIDA,
+    PASO_DESTINO,
+    PASO_LISTO,
+    PASO_LOGIN,
     PuenteLogin,
     PuenteQR,
     ReporteEstado,
+    TIPOS_FILTRO,
+    TOTAL_PASOS_ASISTENTE,
+    VELOCIDAD_MAX,
+    VELOCIDAD_MIN,
     abreviar,
     abreviar_ruta,
     abrir_manual,
@@ -65,21 +92,19 @@ from .gui_modelo import (
     debe_soltar_login,
     destino_desde_manual,
     destino_guardados,
-    destinos_recordados,
-
     destino_y_tema,
+    destinos_recordados,
     detectar_prefijo_telefono,
     elegido_desde_estado,
     enmascarar_telefono,
     estado_boton_subir,
     estado_configuracion_ok,
     etiqueta_tipo_corta,
-    ordenar_filas,
     etiquetas_destino,
     filtrar_destinos,
-    filtrar_temas,
     filtrar_por_rol,
     filtrar_por_tipos,
+    filtrar_temas,
     formatear_duracion,
     formatear_espera,
     formatear_fecha,
@@ -98,12 +123,15 @@ from .gui_modelo import (
     nombre_tema_tras_guardar,
     obtener_prefijo_por_defecto,
     opciones_tema,
+    ordenar_filas,
     ordenar_ultimo_usado,
     parsear_destino_manual,
     paso_inicial_desarrollo,
+    perfil_ritmo,
     proponer_destino_carpeta,
     puede_avanzar_paso,
     recordar_destino,
+    render_plantilla,
     restante_tarea,
     resumen_carpeta,
     resumen_destino,
@@ -112,11 +140,12 @@ from .gui_modelo import (
     ruta_bandera,
     ruta_foto_destino,
     tamano_total,
+    tema_bloqueado,
     tema_tras_guardar,
     texto_resumen_destino,
-    validar_formulario,
     validar_telefono_asistente,
     valor_canal,
+    valores_perfil,
     velocidad_tarea,
 )
 from .i18n import t, traductor
@@ -129,17 +158,24 @@ from .medios import (
     obtener_timestamp_orden,
     ordenar_archivos,
 )
-from .servicio import crear_tema, filas_tabla
 from .parciales import cargar_parcial, limpiar_parciales_de_carpeta
-from .registro import (borrar_para_carpeta, cargar_historial, cargar_registro,
-                      enlace_historial, guardar_registro, ya_subido)
+from .registro import (
+    borrar_para_carpeta,
+    cargar_historial,
+    cargar_registro,
+    enlace_historial,
+    guardar_registro,
+    ya_subido,
+)
 from .servicio import (
     carpeta_fotos_destinos,
     clave_destino_de,
     completar_destino_manual,
     crear_cliente,
+    crear_tema,
     cuenta_de_cliente,
     ejecutar_servicio,
+    filas_tabla,
     firmar_con_contrasena,
     listar_destinos,
     pedir_codigo,
@@ -152,22 +188,6 @@ from .servicio import (
     verificar_destino,
 )
 from .sesion import cerrar_todas, sesion_para
-
-CAMPOS_AVANZADOS = ("chunks_paralelos", "pausa_min", "pausa_max")
-ANCHO_CONTENIDO = 680
-TOPE_FILAS_TABLA = 300
-COLOR_ACENTO = "#3aa8ee"
-COLOR_FONDO_OSCURO = "#0b1117"
-COLOR_TARJETA = "#1c2733"
-_ESTADO_SUBIDA = {"subiendo": False}
-_DESTINO_PRESELECCIONADO = {"canal": "", "tema_id": "", "tema_nombre": ""}
-_ABRIR_CAMBIAR = {"abrir": False}
-
-_BOTON_CAMBIAR = {}
-ANCHO_ASISTENTE = 560
-LIMITE_CAPTION_GRATIS = 1024
-MAX_NOMBRES_AVISO = 5
-
 
 def abrir_dialogo_historial(page, entradas: list, titulo: str) -> None:
     """Diálogo modal con el historial (buscador + lista)."""
@@ -214,144 +234,6 @@ def abrir_dialogo_historial(page, entradas: list, titulo: str) -> None:
         page.overlay.append(dialogo)
     dialogo.open = True
     page.update()
-
-
-def _pintar_boton(boton: ft.Button) -> None:
-    """Hace que un botón principal se vea apagado cuando está deshabilitado."""
-    apagado = bool(boton.disabled)
-    boton.bgcolor = ft.Colors.with_opacity(0.35, COLOR_ACENTO) if apagado else COLOR_ACENTO
-    boton.color = ft.Colors.with_opacity(0.6, ft.Colors.WHITE) if apagado else ft.Colors.WHITE
-
-
-def _pintar_botones(*botones: ft.Button) -> None:
-    for boton in botones:
-        _pintar_boton(boton)
-
-ETIQUETAS = {
-    "api_id": "gui_label_api_id",
-    "api_hash": "gui_label_api_hash",
-    "canal": "gui_label_canal",
-    "chunks_paralelos": "gui_label_chunks",
-    "pausa_min": "gui_label_pausa_min",
-    "pausa_max": "gui_label_pausa_max",
-    "plantilla": "gui_label_plantilla",
-    "hora": "gui_label_hora",
-}
-IDIOMAS = (("es", "Español"), ("en", "English"))  # nombres propios de cada idioma
-
-
-def _superficie_tarjeta() -> str:
-    return ft.Colors.with_opacity(0.06, ft.Colors.ON_SURFACE)
-
-
-def _tarjeta(
-    controles: list, *, fondo=None, padding: int = 18,
-    scroll: bool = True, expandir: bool = True,
-) -> ft.Container:
-    return ft.Container(
-        content=ft.Column(controles, spacing=12, expand=expandir, scroll=ft.ScrollMode.AUTO if scroll else None),
-        padding=padding,
-        border_radius=14,
-        bgcolor=fondo if fondo is not None else _superficie_tarjeta(),
-        border=ft.Border.all(1, ft.Colors.with_opacity(0.08, ft.Colors.ON_SURFACE)),
-        expand=expandir,
-    )
-
-
-def _seccion_desplegable(titulo: str, controles: list, *, scroll_key=None, al_desplegar=None) -> ft.ExpansionTile:
-    fondo = _superficie_tarjeta()
-
-    async def _al_cambiar(evento) -> None:
-        if al_desplegar is not None and str(getattr(evento, "data", "")).lower() == "true":
-            await asyncio.sleep(0.25)
-            await al_desplegar()
-
-    tile = ft.ExpansionTile(
-        title=ft.Text(titulo, weight=ft.FontWeight.W_600),
-        expanded=False,
-        bgcolor=fondo,
-        collapsed_bgcolor=fondo,
-        shape=ft.RoundedRectangleBorder(radius=12),
-        collapsed_shape=ft.RoundedRectangleBorder(radius=12),
-        on_change=_al_cambiar,
-        controls=[
-            ft.Container(
-                content=ft.Column(controles, spacing=12),
-                padding=14,
-            )
-        ],
-    )
-    if scroll_key is None:
-        return tile
-    return ft.Container(key=ft.ScrollKey(scroll_key), content=tile)
-
-
-def crear_formulario(config: dict) -> dict:
-    """Un campo de texto por ajuste, con el valor guardado. El api_hash va oculto."""
-    campos = {}
-    for campo, clave_texto in ETIQUETAS.items():
-        es_secreto = campo == "api_hash"
-        campos[campo] = ft.TextField(
-            label=t(clave_texto), value=str(config.get(campo, "")), expand=True,
-            password=es_secreto, can_reveal_password=es_secreto,
-        )
-    return campos
-
-
-def guardar_formulario(
-    config: dict, campos: dict, idioma: str, elegido: ElegidoDestino | None = None,
-) -> bool:
-    """Valida lo escrito y lo guarda. Si algo falla, marca el campo y devuelve False."""
-    elegido = elegido or ElegidoDestino()
-    for campo in campos.values():
-        campo.error = None
-    try:
-        validados = validar_formulario({nombre: c.value for nombre, c in campos.items()})
-    except ErrorDeUso as e:
-        campos[e.datos["campo"]].error = t(e.clave, **e.datos)
-        return False
-    config["canal_nombre"] = nombre_canal_tras_guardar(
-        config.get("canal"), validados["canal"], config.get("canal_nombre"), elegido.nombre,
-    )
-    config["tema_id"] = tema_tras_guardar(
-        config.get("canal"), validados["canal"], config.get("tema_id"), elegido.tema_id)
-    config["tema_nombre"] = nombre_tema_tras_guardar(
-        config["tema_id"], elegido.tema_id, elegido.tema_nombre, config.get("tema_nombre"))
-    if elegido.es_foro and not config["tema_id"]:
-        config["tema_nombre"] = "General"
-    config.update(validados)
-    config["idioma"] = idioma
-    guardar_config(config)
-    return True
-
-
-def _campo_en_rejilla(control: ft.Control, *, ancho_md: int = 12) -> ft.Container:
-    return ft.Container(
-        content=control,
-        col={"sm": 12, "md": ancho_md},
-        padding=8,
-    )
-
-
-DEBOUNCE_API_SEG = 1.6
-
-
-@dataclass(frozen=True)
-class OpcionesLoginAsistente:
-    usar_qr: bool = False
-    telefono_prefijado: str | None = None
-    on_sesion_ok: object = None
-
-
-@dataclass(frozen=True)
-class ContextoAsistente:
-    config: dict
-    campos: dict
-    idioma: ft.Dropdown
-    page: ft.Page
-    estado_paso: dict
-    sincronizar: object
-    al_cambiar_idioma: object = None
 
 
 def _preparar_qr_asistente(page: ft.Page, estado_login: ft.Text):
@@ -419,27 +301,6 @@ def _preparar_qr_asistente(page: ft.Page, estado_login: ft.Text):
         estado_login.color = None
 
     return resetear, mostrar, pedir_2fa, cerrar
-
-
-def _validados_api_asistente(config: dict, campos: dict) -> dict:
-    return validar_formulario({
-        "api_id": campos["api_id"].value,
-        "api_hash": campos["api_hash"].value,
-        "canal": campos["canal"].value or "@temp",
-        "chunks_paralelos": config.get("chunks_paralelos", 8),
-        "pausa_min": config.get("pausa_min", 3.0),
-        "pausa_max": config.get("pausa_max", 6.0),
-    })
-
-
-def _mostrar_error_asistente(control: ft.Text, exc: Exception) -> None:
-    if isinstance(exc, ErrorDeUso):
-        control.value = t(exc.clave, **exc.datos)
-    elif isinstance(exc, PhoneNumberInvalidError):
-        control.value = t("err_telefono_invalido")
-    else:
-        control.value = str(exc)
-    control.color = ft.Colors.RED
 
 
 async def _verificar_api_asistente(
@@ -585,6 +446,7 @@ async def _foto_destino_al_vuelo(config: dict, canal: str) -> str | None:
     except (ValueError, TypeError, OSError, RPCError):
         return None
 
+
 async def _resolver_nombre_destino(config: dict, canal: str) -> tuple[str, str]:
     """Devuelve (nombre, tema) del canal; ("", "") si no se puede resolver."""
     limpio = str(canal or "").strip()
@@ -613,6 +475,7 @@ async def _resolver_nombre_destino(config: dict, canal: str) -> tuple[str, str]:
         return nombre, tema
     except (ValueError, TypeError, OSError, RPCError):
         return "", ""
+
 
 def _datos_listo(ctx: ContextoAsistente) -> dict:
     """Calcula nombre/foto de cuenta y destino para «Todo listo»."""
@@ -761,6 +624,7 @@ def _paso_listo_widget(
             fila_destino,
         ], fondo=ft.Colors.with_opacity(0.04, ft.Colors.ON_SURFACE), padding=14),
     ])
+
 
 def _programar_verificacion_api(ctx: ContextoAsistente, estado_api: ft.Text, tarea_ref: list) -> None:
     previa = tarea_ref[0]
@@ -1542,7 +1406,6 @@ def _tarjeta_destino(destino, seleccionado: bool, al_elegir, ultimo: bool = Fals
 ETIQUETAS_TIPO_DESTINO = (
     ("todos", "gui_dest_tab_todos"), ("canal", "gui_dest_tab_canales"), ("grupo", "gui_dest_tab_grupos"),
 )
-ERRORES_RED = (ErrorDeUso, OSError, RuntimeError, ValueError, RPCError, asyncio.TimeoutError)
 
 
 class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantalla
@@ -2493,6 +2356,7 @@ def _cuenta_seccion(config: dict, estado: ft.Text, actualizar) -> ft.Column:  # 
                spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER),
     ], spacing=4)
 
+
 def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actualizar, marcar_cambios, pendiente: dict) -> ft.Control:  # noqa: C901, E501, PLR0913, PLR0915, PLR0917
     """Tarjeta de Destino con avatar, resumen y botón Cambiar (diálogo)."""
     def _leer_canal() -> str:
@@ -2854,6 +2718,7 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
                 boton_tema, aviso_cerrado], spacing=8,
                vertical_alignment=ft.CrossAxisAlignment.CENTER),
     ], spacing=8)
+
 
 def construir_pantalla_config(config: dict, actualizar, estado_cambios=None) -> ft.Column:  # noqa: C901, PLR0915 - pendiente de dividir
     """Pantalla de configuración. `actualizar` redibuja la ventana."""
@@ -3270,11 +3135,6 @@ def dibujar_codigo_qr(url: str) -> ft.Container:
         bgcolor=ft.Colors.WHITE,
         border_radius=12,
     )
-
-
-INTERVALO_REDIBUJO = 0.25  # segundos mínimos entre dos redibujos del progreso
-MAX_EVENTOS = 300  # mensajes que conserva la lista de eventos
-MAX_SEGMENTOS = 75  # máximo de archivos para la barra segmentada
 
 
 class PantallaSubida:
