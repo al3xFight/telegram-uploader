@@ -30,7 +30,13 @@ ya subido y funciona en español e inglés.
 | `telegram_uploader/medios.py` | Buscar archivos, orden cronológico, ffprobe/ffmpeg, miniaturas. |
 | `telegram_uploader/subida.py` | Cliente de Telegram, subida por fragmentos con reanudación entre reintentos, reintentos, avance mediante ReporteProgreso, Incluye ReporteRich, la barra de progreso de la consola. |
 | `telegram_uploader/servicio.py` | Flujo completo de subida (`ejecutar_servicio`): busca pendientes, inicia sesión, sube y devuelve un `ResultadoSubida`. Recibe una `Solicitud`, un `ReporteProgreso` y, opcionalmente, `CallbacksLogin` (teléfono, código y contraseña de 2FA) o `LoginQR` (inicio de sesión escaneando un QR, solo si no hay sesión guardada; `iniciar_sesion_qr` lo renueva si caduca y pide la 2FA). Lo usan la línea de comandos y la interfaz gráfica. |
+| `telegram_uploader/servicio_login.py` | Inicio de sesión: QR, código, 2FA y verificación de credenciales. |
+| `telegram_uploader/servicio_destinos.py` | Destinos: lista, permisos, verificación y temas de foro. |
+| `telegram_uploader/servicio_cuenta.py` | Datos de la cuenta que tiene la sesión iniciada. |
 | `telegram_uploader/gui_modelo.py` | Lógica de la interfaz gráfica que no necesita pantalla: `ReporteEstado` (estado del progreso), `PuenteLogin` y `PuenteQR` (entregan teléfono, código, 2FA o la URL del QR a Telethon sin conservarlos), `matriz_qr` (convierte la URL en los cuadros del QR), `validar_formulario`, `crear_solicitud` y `ManejadorEventos` (mensajes del registro). No importa Flet, por eso se prueba con pytest y en la integración continua. |
+| `telegram_uploader/modelo_asistente.py` | Lógica del asistente: pasos, países, teléfono, código e idioma, sin Flet. |
+| `telegram_uploader/modelo_destinos.py` | Lógica de destinos, temas y carpetas recordadas, sin Flet. |
+| `telegram_uploader/modelo_archivos.py` | Lógica de la tabla de archivos: tamaños, filtros, orden y velocidad, sin Flet. |
 | `telegram_uploader/gui.py` | Ventana de escritorio con Flet: pantallas de configuración y de subida, diálogos de inicio de sesión y diálogo con el QR. Solo dibuja; la lógica está en `gui_modelo.py`. Es el único módulo que importa Flet y necesita `requirements-gui.txt`. Se abre con `python -m telegram_uploader.gui`. |
 | `telegram_uploader/gui_subida.py` | Pantalla de subida: carpeta, tabla de archivos, progreso y eventos. |
 | `telegram_uploader/gui_ajustes.py` | Pantalla de ajustes. |
