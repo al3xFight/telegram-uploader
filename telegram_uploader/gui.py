@@ -77,6 +77,7 @@ from .gui_modelo import (
     ordenar_filas,
     etiquetas_destino,
     filtrar_destinos,
+    filtrar_temas,
     filtrar_por_rol,
     filtrar_por_tipos,
     formatear_duracion,
@@ -1637,8 +1638,6 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
             *filtrar_por_rol(self.destinos, bool(self.incluir.value)),
         ]
         _exc = str(self._excepcion_primero or "").strip()
-        print("[VISIBLES] exc=", _exc, "| incluir=", self.incluir.value,
-              "| por_rol=", [valor_canal(x) for x in por_rol])
         if _exc and not any(valor_canal(x) == _exc for x in por_rol):
             _d_exc = next((x for x in self.destinos if valor_canal(x) == _exc), None)
             if _d_exc is not None:
@@ -1653,9 +1652,6 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
                 ft.TextButton(content=ft.Text(t("gui_dest_escribir_manual")), on_click=self._escribir_manual),
             ]
             return
-        print("[PINTAR_LISTA] tema_id=", self.ctx.config.get("tema_id"),
-              "| bloqueado=", tema_bloqueado(self.ctx.config, str(self.ctx.config.get("tema_id") or "")),
-              "| cerrados=", self.ctx.config.get("temas_cerrados"))
         self.lista.controls = [
             _tarjeta_destino(
                 d, actual == valor_canal(d), self._elegir, valor_canal(d) == self.ultimo_guardado,
@@ -1774,140 +1770,92 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         contador = ft.Text("", size=12, color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE))
         lista = ft.ListView(spacing=4, height=340)
 
-        def _elegir(_e, _i, _n, dlg) -> None:
-            dlg.open = False
-            self._al_elegir_tema(_i, _n)
+        def _elegir(tid: str, nombre: str) -> None:
+            dialogo.open = False
+            self._al_elegir_tema(tid, nombre)
             with contextlib.suppress(RuntimeError):
                 self._repintar()
             page.update()
 
-        def pintar(q="") -> None:
-            vis = [(i, n) for i, n in self._temas_actuales if q.lower() in n.lower()]
-            lista.controls = []
-            for i, n in vis:
-                activo = str(self.ctx.estado_paso.get("tema_id") or "") == i
-                lista.controls.append(ft.TextButton(
-                    content=ft.Row([ft.Text(n + ("  ✓" if activo else ""), size=14)],
-                                   alignment=ft.MainAxisAlignment.START),
-                    style=ft.ButtonStyle(color=ft.Colors.ON_SURFACE),
-                    on_click=lambda _e, _i=i, _n=n: _elegir(_e, _i, _n, dialogo)))
-            contador.value = t("gui_dest_temas_contador", n=len(vis), t=len(self._temas_actuales))
-            page.update()
-
-        buscador.on_change = lambda e: pintar(e.control.value or "")
-
-        def _nuevo(_e) -> None:
+        def _cerrar() -> None:
             dialogo.open = False
             page.update()
-            self._al_abrir_crear_tema()
 
-        _crear_switch = ft.Switch(label=t("gui_dest_nuevo_tema"), value=False)
-        _campo_nuevo = ft.TextField(hint_text=t("gui_dest_nuevo_tema"), dense=True, expand=True)
-        _boton_crear_nuevo = ft.FilledButton(
-            content=ft.Text(t("gui_dest_crear_tema")), disabled=True)
-        _ayuda_nuevo = ft.Text(t("gui_dest_crear_tema_ayuda"), size=12,
-                               color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE))
-        _error_nuevo = ft.Text("", size=12, color=ft.Colors.RED, visible=False)
-        _fila_nuevo = ft.Column([
-            ft.Row([_campo_nuevo, _boton_crear_nuevo], spacing=8),
-            _ayuda_nuevo, _error_nuevo], spacing=6, visible=False)
-
-        def _on_switch(e) -> None:
-            _fila_nuevo.visible = bool(e.control.value)
-            page.update()
-
-        _crear_switch.on_change = _on_switch
-
-        async def _crear_nuevo(_e) -> None:
-            nombre = str(_campo_nuevo.value or "").strip()
-            if not nombre:
-                return
-            _error_nuevo.visible = False
-            valor = str(self.ctx.campos["canal"].value or "").strip()
-            try:
-                validados = _validados_api_asistente(self.ctx.config, self.ctx.campos)
-                nuevo_id = await asyncio.wait_for(
-                    self._con_sesion(validados, lambda c: crear_tema(c, valor, nombre)), 20)
-            except ERRORES_RED as exc:
-                _error_nuevo.value = t(exc.clave, **exc.datos)
-                _error_nuevo.visible = True
-                page.update()
-                return
-            except asyncio.TimeoutError:
-                _error_nuevo.value = t("err_crear_tema", error="timeout")
-                _error_nuevo.visible = True
-                page.update()
-                return
-            if nuevo_id:
-                self.ctx.estado_paso["tema_objetivo"] = str(nuevo_id)
-                dialogo.open = False
-                page.update()
-                self._cargar_temas(valor, self.tema_ticket)
-
-        _campo_nuevo.on_change = lambda e: setattr(
-            _boton_crear_nuevo, "disabled", not bool((e.control.value or "").strip()))
-        _boton_crear_nuevo.on_click = lambda e: asyncio.create_task(_crear_nuevo(e))
-        _bloque_crear = ft.Container(
-            content=ft.Column([_crear_switch, _fila_nuevo], spacing=6, tight=True),
-            visible=self._permite_crear)
-        _contenido = ft.Container(
-            content=ft.Column([buscador, contador, lista, _bloque_crear], spacing=8, tight=True),
-            width=520, height=520)
+        buscador.on_change = lambda e: self._pintar_temas(e.control.value or "", lista, contador, _elegir)
+        bloque_crear = self._bloque_crear_tema(_cerrar)
         dialogo = ft.AlertDialog(
             modal=True, title=ft.Text(t("gui_dest_elegir_tema")),
-            content=_contenido,
-            actions=[ft.TextButton(content=ft.Text(t("gui_btn_cancelar")),
-                                   on_click=lambda _e: (setattr(dialogo, "open", False), page.update()))],
+            content=ft.Container(
+                content=ft.Column([buscador, contador, lista, bloque_crear], spacing=8, tight=True),
+                width=520, height=520),
+            actions=[ft.TextButton(content=ft.Text(t("gui_btn_cancelar")), on_click=lambda _e: _cerrar())],
         )
-        pintar("")
+        self._pintar_temas("", lista, contador, _elegir)
         if dialogo not in page.overlay:
             page.overlay.append(dialogo)
         dialogo.open = True
         page.update()
 
-    def _al_abrir_crear_tema(self, _ev=None) -> None:
-        page = self.ctx.page
+    def _pintar_temas(self, consulta: str, lista, contador, al_elegir) -> None:
+        visibles = filtrar_temas(self._temas_actuales, consulta)
+        activo = str(self.ctx.estado_paso.get("tema_id") or "")
+        lista.controls = [
+            ft.TextButton(
+                content=ft.Row([ft.Text(n + ("  \u2713" if activo == i else ""), size=14)],
+                               alignment=ft.MainAxisAlignment.START),
+                style=ft.ButtonStyle(color=ft.Colors.ON_SURFACE),
+                on_click=lambda _e, _i=i, _n=n: al_elegir(_i, _n))
+            for i, n in visibles
+        ]
+        contador.value = t("gui_dest_temas_contador", n=len(visibles), t=len(self._temas_actuales))
+        self.ctx.page.update()
+
+    def _bloque_crear_tema(self, cerrar):
+        """Interruptor «Nuevo tema» y su formulario, dentro del diálogo de temas."""
+        interruptor = ft.Switch(label=t("gui_dest_nuevo_tema"), value=False)
         campo = ft.TextField(hint_text=t("gui_dest_nuevo_tema"), dense=True, expand=True)
+        boton = ft.FilledButton(content=ft.Text(t("gui_dest_crear_tema")), disabled=True)
         ayuda = ft.Text(t("gui_dest_crear_tema_ayuda"), size=12,
                         color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE))
         error = ft.Text("", size=12, color=ft.Colors.RED, visible=False)
+        fila = ft.Column([ft.Row([campo, boton], spacing=8), ayuda, error], spacing=6, visible=False)
 
-        async def _crear(_e) -> None:
-            nombre = str(campo.value or "").strip()
-            if not nombre:
-                return
-            valor = str(self.ctx.campos["canal"].value or "").strip()
-            try:
-                validados = _validados_api_asistente(self.ctx.config, self.ctx.campos)
-                nuevo_id = await asyncio.wait_for(
-                    self._con_sesion(validados, lambda c: crear_tema(c, valor, nombre)), 20)
-            except ERRORES_RED as exc:
-                error.value = t(exc.clave, **exc.datos)
-                error.visible = True
-                page.update()
-                return
-            except asyncio.TimeoutError:
-                error.value = t("err_crear_tema", error="timeout")
-                error.visible = True
-                page.update()
-                return
-            if nuevo_id:
-                self.ctx.estado_paso["tema_objetivo"] = str(nuevo_id)
-                dialogo.open = False
-                page.update()
-                self._cargar_temas(valor, self.tema_ticket)
+        def _al_cambiar_interruptor(e) -> None:
+            fila.visible = bool(e.control.value)
+            self.ctx.page.update()
 
-        dialogo = ft.AlertDialog(
-            modal=True, title=ft.Text(t("gui_dest_crear_tema_titulo")),
-            content=ft.Column([campo, ayuda, error], spacing=8, tight=True),
-            actions=[ft.TextButton(content=ft.Text(t("gui_btn_cancelar")),
-                                   on_click=lambda _e: (setattr(dialogo, "open", False), page.update())),
-                     ft.FilledButton(content=ft.Text(t("gui_dest_crear_tema")), on_click=_crear)],
-        )
-        if dialogo not in page.overlay:
-            page.overlay.append(dialogo)
-        dialogo.open = True
-        page.update()
+        interruptor.on_change = _al_cambiar_interruptor
+        campo.on_change = lambda e: setattr(boton, "disabled", not bool((e.control.value or "").strip()))
+        boton.on_click = lambda _e: asyncio.create_task(self._crear_tema_desde_dialogo(campo, error, cerrar))
+        return ft.Container(
+            content=ft.Column([interruptor, fila], spacing=6, tight=True),
+            visible=self._permite_crear)
+
+    async def _crear_tema_desde_dialogo(self, campo, error, cerrar) -> None:
+        nombre = str(campo.value or "").strip()
+        if not nombre:
+            return
+        error.visible = False
+        valor = str(self.ctx.campos["canal"].value or "").strip()
+        try:
+            validados = _validados_api_asistente(self.ctx.config, self.ctx.campos)
+            nuevo_id = await asyncio.wait_for(
+                self._con_sesion(validados, lambda c: crear_tema(c, valor, nombre)), 20)
+        except ERRORES_RED as exc:
+            error.value = t(exc.clave, **exc.datos)
+            error.visible = True
+            self.ctx.page.update()
+            return
+        except asyncio.TimeoutError:
+            error.value = t("err_crear_tema", error="timeout")
+            error.visible = True
+            self.ctx.page.update()
+            return
+        if nuevo_id:
+            self.ctx.estado_paso["tema_objetivo"] = str(nuevo_id)
+            cerrar()
+            # Defecto conocido (falta await); se corrige aparte, con su propia prueba.
+            self._cargar_temas(valor, self.tema_ticket)
 
     def _mostrar_temas(self, valor: str, temas: list) -> None:
         self._temas_actuales = [(str(tid if tid is not None else ""), titulo)
@@ -1932,10 +1880,6 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         self.ctx.config["tema_id"] = str(elegido or "")
         self.ctx.config["tema_nombre"] = self.ctx.estado_paso["tema_nombre"]
         self.ctx.config["tema_bloqueado"] = tema_bloqueado(self.ctx.config, elegido)
-        print("[MOSTRAR_TEMAS] valor=", valor, "| elegido=", elegido,
-              "| tema_nombre=", self.ctx.estado_paso.get("tema_nombre"),
-              "| temas_cerrados=", self.ctx.config.get("temas_cerrados"),
-              "| bloqueado=", self.ctx.config.get("tema_bloqueado"))
         with contextlib.suppress(RuntimeError):
             self._repintar()
         self.boton_tema.visible = True
