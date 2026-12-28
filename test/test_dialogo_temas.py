@@ -5,7 +5,7 @@ import pytest
 
 ft = pytest.importorskip("flet")
 
-from telegram_uploader.gui import ControladorDestino  # noqa: E402
+from telegram_uploader.gui_destino import ControladorDestino  # noqa: E402
 
 
 def _abrir(permite_crear=True):

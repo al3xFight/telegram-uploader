@@ -1,4 +1,4 @@
-"""Solo gui.py puede depender de Flet; el resto del programa debe funcionar sin él."""
+"""Solo los módulos gui* (menos gui_modelo) pueden depender de Flet; el resto del programa debe funcionar sin él."""
 import ast
 import subprocess
 import sys
@@ -19,9 +19,10 @@ def _importa_flet(ruta: Path) -> bool:
     return False
 
 
-def test_solo_gui_importa_flet():
+def test_solo_la_ventana_importa_flet():
     importan = {p.name for p in PAQUETE.glob("*.py") if _importa_flet(p)}
-    assert importan <= {"gui.py"}, f"Importan Flet módulos que no deberían: {importan}"
+    permitidos = {p.name for p in PAQUETE.glob("gui*.py")} - {"gui_modelo.py"}
+    assert importan <= permitidos, f"Importan Flet módulos que no deberían: {importan}"
 
 
 def test_el_nucleo_se_importa_sin_flet():
