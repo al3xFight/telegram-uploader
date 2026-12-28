@@ -362,8 +362,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         if nuevo_id:
             self.ctx.estado_paso["tema_objetivo"] = str(nuevo_id)
             cerrar()
-            # Defecto conocido (falta await); se corrige aparte, con su propia prueba.
-            self._cargar_temas(valor, self.tema_ticket)
+            await self._cargar_temas(valor, self.tema_ticket)
 
     def _mostrar_temas(self, valor: str, temas: list) -> None:
         self._temas_actuales = [(str(tid if tid is not None else ""), titulo)
