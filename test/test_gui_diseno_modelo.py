@@ -1,4 +1,6 @@
 """Helpers de presentación sin Flet y paridad de claves de i18n para la GUI."""
+from fuentes import fuente_gui
+
 from telegram_uploader.gui_modelo import (
     estado_configuracion_ok,
     etiqueta_filtro_archivos,
@@ -43,8 +45,7 @@ def test_claves_nuevas_existen_en_espanol_e_ingles():
 
 
 def test_gui_usa_helpers_y_claves_de_guia_del_diseno_base():
-    from pathlib import Path
-    codigo_gui = Path("telegram_uploader/gui.py").read_text(encoding="utf-8")
+    codigo_gui = fuente_gui()
     for simbolo in (
         "resumen_destino",
         "estado_configuracion_ok",
@@ -58,8 +59,7 @@ def test_gui_usa_helpers_y_claves_de_guia_del_diseno_base():
 
 
 def test_gui_incorpora_estructura_visual_de_maqueta():
-    from pathlib import Path
-    codigo_gui = Path("telegram_uploader/gui.py").read_text(encoding="utf-8")
+    codigo_gui = fuente_gui()
     for pieza in (
         "ResponsiveRow",
         "ExpansionTile",
@@ -69,8 +69,6 @@ def test_gui_incorpora_estructura_visual_de_maqueta():
 
 
 def test_helpers_asistente_y_conexion_gui():
-    from pathlib import Path
-
     from telegram_uploader import gui_modelo
 
     assert hasattr(gui_modelo, "TOTAL_PASOS_ASISTENTE")
@@ -82,7 +80,7 @@ def test_helpers_asistente_y_conexion_gui():
     assert gui_modelo.fraccion_paso(1) > 0
     assert gui_modelo.fraccion_paso(3) == 0.6
 
-    codigo_gui = Path("telegram_uploader/gui.py").read_text(encoding="utf-8")
+    codigo_gui = fuente_gui()
     assert "TOTAL_PASOS_ASISTENTE" in codigo_gui
     assert "gui_wizard_nav" in codigo_gui
     assert "gui_wizard_welcome_title" in codigo_gui
@@ -90,15 +88,13 @@ def test_helpers_asistente_y_conexion_gui():
 
 def test_navegacion_principal_oculta_cuando_config_incompleta(monkeypatch):
     monkeypatch.delenv("TU_PASO", raising=False)
-    from pathlib import Path
-
     from telegram_uploader.gui_modelo import mostrar_navegacion_principal
 
     assert mostrar_navegacion_principal({}) is False
     assert mostrar_navegacion_principal({"api_id": "", "api_hash": "x", "canal": "@c"}) is False
     assert mostrar_navegacion_principal({"api_id": 123, "api_hash": "abc", "canal": "@c"}) is True
 
-    codigo_gui = Path("telegram_uploader/gui.py").read_text(encoding="utf-8")
+    codigo_gui = fuente_gui()
     assert "mostrar_navegacion_principal" in codigo_gui
 
 

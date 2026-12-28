@@ -1,5 +1,5 @@
 """Cuándo hay que soltar el inicio de sesión a medias."""
-from pathlib import Path
+from fuentes import fuente_gui
 
 from telegram_uploader.gui_modelo import (
     PASO_API,
@@ -23,5 +23,5 @@ def test_no_suelta_en_otros_casos():
 
 
 def test_la_pantalla_publica_y_usa_soltar_login():
-    codigo = Path("telegram_uploader/gui.py").read_text(encoding="utf-8")
+    codigo = fuente_gui()
     assert codigo.count("soltar_login") >= 3
