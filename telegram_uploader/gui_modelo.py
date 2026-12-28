@@ -1197,3 +1197,9 @@ def perfil_ritmo(chunks, pausa_min, pausa_max) -> str:
     return ""
 
 from .medios import _hashtag_carpeta, render_plantilla  # noqa: E402,F401 (reexport)
+
+
+def filtrar_temas(temas: list, consulta: str) -> list:
+    """Pares (id, nombre) cuyo nombre contiene la consulta, sin distinguir mayúsculas."""
+    buscado = consulta.lower()
+    return [(i, n) for i, n in temas if buscado in n.lower()]
