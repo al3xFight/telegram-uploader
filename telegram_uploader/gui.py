@@ -1638,8 +1638,6 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
             *filtrar_por_rol(self.destinos, bool(self.incluir.value)),
         ]
         _exc = str(self._excepcion_primero or "").strip()
-        print("[VISIBLES] exc=", _exc, "| incluir=", self.incluir.value,
-              "| por_rol=", [valor_canal(x) for x in por_rol])
         if _exc and not any(valor_canal(x) == _exc for x in por_rol):
             _d_exc = next((x for x in self.destinos if valor_canal(x) == _exc), None)
             if _d_exc is not None:
@@ -1654,9 +1652,6 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
                 ft.TextButton(content=ft.Text(t("gui_dest_escribir_manual")), on_click=self._escribir_manual),
             ]
             return
-        print("[PINTAR_LISTA] tema_id=", self.ctx.config.get("tema_id"),
-              "| bloqueado=", tema_bloqueado(self.ctx.config, str(self.ctx.config.get("tema_id") or "")),
-              "| cerrados=", self.ctx.config.get("temas_cerrados"))
         self.lista.controls = [
             _tarjeta_destino(
                 d, actual == valor_canal(d), self._elegir, valor_canal(d) == self.ultimo_guardado,
@@ -1885,10 +1880,6 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         self.ctx.config["tema_id"] = str(elegido or "")
         self.ctx.config["tema_nombre"] = self.ctx.estado_paso["tema_nombre"]
         self.ctx.config["tema_bloqueado"] = tema_bloqueado(self.ctx.config, elegido)
-        print("[MOSTRAR_TEMAS] valor=", valor, "| elegido=", elegido,
-              "| tema_nombre=", self.ctx.estado_paso.get("tema_nombre"),
-              "| temas_cerrados=", self.ctx.config.get("temas_cerrados"),
-              "| bloqueado=", self.ctx.config.get("tema_bloqueado"))
         with contextlib.suppress(RuntimeError):
             self._repintar()
         self.boton_tema.visible = True
