@@ -77,33 +77,6 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None) -> 
         min=VELOCIDAD_MIN, max=VELOCIDAD_MAX, divisions=VELOCIDAD_MAX - VELOCIDAD_MIN,
         value=valor_velocidad, on_change=al_mover, expand=True)
     campos["chunks_paralelos"].value = str(valor_velocidad)
-    _sw_albumes = ft.Switch(value=bool(config.get("albumes", False)))
-    _sw_programar = ft.Switch(value=bool(config.get("programar", False)))
-    _sw_despertar = ft.Switch(value=bool(config.get("despertar", False)))
-    _sw_resumen = ft.Switch(value=bool(config.get("resumenFin", True)))
-    _dd_alterminar = ft.Dropdown(value=str(config.get("alTerminar", "nada")), options=[
-        ft.dropdown.Option("nada", t("gui_al_terminar_nada")),
-        ft.dropdown.Option("cerrar", t("gui_al_terminar_cerrar")),
-        ft.dropdown.Option("suspender", t("gui_al_terminar_suspender")),
-        ft.dropdown.Option("hibernar", t("gui_al_terminar_hibernar")),
-        ft.dropdown.Option("apagar", t("gui_al_terminar_apagar")),
-    ])
-    _dd_espera = ft.Dropdown(value=str(config.get("espera", 30)), options=[
-        ft.dropdown.Option("15", t("gui_espera_15")),
-        ft.dropdown.Option("30", t("gui_espera_30")),
-        ft.dropdown.Option("60", t("gui_espera_60")),
-    ])
-    _dd_bateria = ft.Dropdown(value=str(config.get("bateria", "avisar")), options=[
-        ft.dropdown.Option("avisar", t("gui_bateria_avisar")),
-        ft.dropdown.Option("pausar", t("gui_bateria_pausar")),
-    ])
-    campos["albumes"] = _sw_albumes
-    campos["programar"] = _sw_programar
-    campos["despertar"] = _sw_despertar
-    campos["resumenFin"] = _sw_resumen
-    campos["alTerminar"] = _dd_alterminar
-    campos["espera"] = _dd_espera
-    campos["bateria"] = _dd_bateria
 
     for _campo in campos.values():
         _previo = getattr(_campo, "on_change", None)
@@ -143,17 +116,6 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None) -> 
                     _bar.open = True
                     _p.update()
         config["plantilla"] = str(campos["plantilla"].value or "")
-        config["hora"] = str(campos["hora"].value or "02:00")
-        config["albumes"] = bool(campos["albumes"].value)
-        config["programar"] = bool(campos["programar"].value)
-        config["despertar"] = bool(campos["despertar"].value)
-        config["resumenFin"] = bool(campos["resumenFin"].value)
-        config["alTerminar"] = str(campos["alTerminar"].value or "nada")
-        try:
-            config["espera"] = int(campos["espera"].value or 30)
-        except (TypeError, ValueError):
-            config["espera"] = 30
-        config["bateria"] = str(campos["bateria"].value or "avisar")
         if not guardar_formulario(config, campos, idioma.value):
             estado.value = ""
             actualizar()
@@ -237,25 +199,16 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None) -> 
                               campos["canal"].page, cargar_historial(),
                               t("gui_hist_titulo"))),
         ]),
-    _seccion_ajustes(t("gui_sec_descripcion"), [
-        _campo_en_rejilla(campos["plantilla"], ancho_md=12),
-        ft.Row([
-            ft.TextButton(content=ft.Text("{nombre}"), on_click=lambda _e: _insertar_var("{nombre}")),
-            ft.TextButton(content=ft.Text("{carpeta}"), on_click=lambda _e: _insertar_var("{carpeta}")),
-            ft.TextButton(content=ft.Text("{fecha}"), on_click=lambda _e: _insertar_var("{fecha}")),
-            ft.TextButton(content=ft.Text("#{carpeta}"), on_click=lambda _e: _insertar_var("#{carpeta}")),
-        ], spacing=6),
-        _texto_vista_previa,
-    ]),
-    _seccion_ajustes(t("gui_sec_envio"), [
-        _campo_en_rejilla(_fila_switch(t("gui_opcion_albumes"), t("gui_opcion_albumes_ayuda"), _sw_albumes), ancho_md=12),  # noqa: E501
-        _campo_en_rejilla(_fila_switch(t("gui_opcion_programar"), t("gui_opcion_programar_ayuda"), _sw_programar), ancho_md=12),  # noqa: E501
-        _campo_en_rejilla(ft.Row([ft.Container(campos["hora"], expand=True), ft.Container(_dd_alterminar, expand=True)], spacing=12), ancho_md=12),  # noqa: E501
-        _campo_en_rejilla(_fila_switch(t("gui_opcion_despertar"), t("gui_opcion_despertar_ayuda"), _sw_despertar), ancho_md=12),  # noqa: E501
-        _campo_en_rejilla(_dd_espera, ancho_md=6),
-        _campo_en_rejilla(_fila_switch(t("gui_opcion_resumen_fin"), t("gui_opcion_resumen_fin_ayuda"), _sw_resumen), ancho_md=12),  # noqa: E501
-        _campo_en_rejilla(_dd_bateria, ancho_md=6),
-    ]),
+        _seccion_ajustes(t("gui_sec_descripcion"), [
+            _campo_en_rejilla(campos["plantilla"], ancho_md=12),
+            ft.Row([
+                ft.TextButton(content=ft.Text("{nombre}"), on_click=lambda _e: _insertar_var("{nombre}")),
+                ft.TextButton(content=ft.Text("{carpeta}"), on_click=lambda _e: _insertar_var("{carpeta}")),
+                ft.TextButton(content=ft.Text("{fecha}"), on_click=lambda _e: _insertar_var("{fecha}")),
+                ft.TextButton(content=ft.Text("#{carpeta}"), on_click=lambda _e: _insertar_var("#{carpeta}")),
+            ], spacing=6),
+            _texto_vista_previa,
+        ]),
     ], spacing=8)
     _texto_perfil = ft.Text("", size=12,
                             color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE))
@@ -357,14 +310,6 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None) -> 
                 campo.value = frescos[nombre].value
         idioma.value = str(config.get("idioma") or traductor.idioma)
         campos["plantilla"].value = str(config.get("plantilla", ""))
-        campos["hora"].value = str(config.get("hora", "02:00"))
-        campos["albumes"].value = bool(config.get("albumes", False))
-        campos["programar"].value = bool(config.get("programar", False))
-        campos["despertar"].value = bool(config.get("despertar", False))
-        campos["resumenFin"].value = bool(config.get("resumenFin", True))
-        campos["alTerminar"].value = str(config.get("alTerminar", "nada"))
-        campos["espera"].value = str(config.get("espera", 30))
-        campos["bateria"].value = str(config.get("bateria", "avisar"))
         try:
             valor_vel = acotar_velocidad(config.get("chunks_paralelos"))
         except (TypeError, ValueError):

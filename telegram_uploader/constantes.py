@@ -62,14 +62,6 @@ CONFIG_DEFAULTS = {
 "borrar_tras_subir": False,
     # --- Fase 1 (mejoras de Configuración) ---
     "plantilla": "",
-    "albumes": False,
-    "programar": False,
-    "hora": "02:00",
-    "alTerminar": "nada",
-    "despertar": False,
-    "espera": 30,
-    "bateria": "avisar",
-    "resumenFin": True,
 }
 
 def migrar_datos() -> list[Path]:
