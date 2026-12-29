@@ -18,7 +18,7 @@ def _sin_red(*_a, **_k):
 @pytest.mark.parametrize("config", [{}, COMPLETA], ids=["primer_uso", "configurada"])
 def test_main_construye_las_pantallas(monkeypatch, config):
     falsos = {"cargar_config": lambda: dict(config), "guardar_config": lambda *_a: None,
-              "migrar_datos": lambda: None, "sesion_para": _sin_red,
+              "migrar_y_avisar": lambda: None, "sesion_para": _sin_red,
               "cargar_destinos_cache": lambda *_a: []}
     for ruta in modulos_gui():
         modulo = importlib.import_module(f"telegram_uploader.{ruta.stem}")

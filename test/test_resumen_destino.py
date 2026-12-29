@@ -9,7 +9,7 @@ def test_mensajes_guardados():
 
 
 def test_usa_el_nombre_si_existe():
-    assert texto_resumen_destino("Twitter", "-1001", G, V) == "Twitter"
+    assert texto_resumen_destino("Grupo falso 78", "-1001", G, V) == "Grupo falso 78"
 
 
 def test_sin_nombre_usa_lo_escrito():

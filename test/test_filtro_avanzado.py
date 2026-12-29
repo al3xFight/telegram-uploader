@@ -7,7 +7,7 @@ from telegram_uploader.servicio import Destino
 DESTINOS = [
     Destino(-1001, "Música Clásica", "canal"),
     Destino(-1002, "Fotos Familia", "grupo"),
-    Destino(-1003, "Cosplays", "canal"),
+    Destino(-1003, "Grupo falso 16", "canal"),
 ]
 
 
@@ -28,8 +28,8 @@ def test_filtro_combina_texto_y_tipo():
 
 
 @pytest.mark.parametrize(("texto", "tipo", "valor"), [
-    ("-1004395327760", "id", "-1004395327760"),
-    ("  -1004395327760 ", "id", "-1004395327760"),
+    ("-1007000000008", "id", "-1007000000008"),
+    ("  -1007000000008 ", "id", "-1007000000008"),
     ("@mi_nube", "usuario", "@mi_nube"),
     ("t.me/mi_nube", "usuario", "@mi_nube"),
     ("https://t.me/mi_nube/", "usuario", "@mi_nube"),

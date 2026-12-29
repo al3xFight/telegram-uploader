@@ -57,10 +57,10 @@ def test_ruta_foto_destino(tmp_path):
 
 
 def test_nombre_canal_tras_guardar():
-    assert nombre_canal_tras_guardar("-1", "-1", "Twitter", "Otro") == "Otro"
-    assert nombre_canal_tras_guardar("-1", "-1", "Twitter", "") == ""
-    assert nombre_canal_tras_guardar("-1", "-1", "Twitter", None) == "Twitter"
-    assert nombre_canal_tras_guardar("-1", "-2", "Twitter", None) == ""
+    assert nombre_canal_tras_guardar("-1", "-1", "Grupo falso 78", "Otro") == "Otro"
+    assert nombre_canal_tras_guardar("-1", "-1", "Grupo falso 78", "") == ""
+    assert nombre_canal_tras_guardar("-1", "-1", "Grupo falso 78", None) == "Grupo falso 78"
+    assert nombre_canal_tras_guardar("-1", "-2", "Grupo falso 78", None) == ""
 
 
 def test_contar_pendientes_por_destino(tmp_path):

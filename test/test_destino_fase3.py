@@ -35,8 +35,8 @@ def test_ultimo_usado_puede_ser_guardados():
 
 
 def test_destino_manual_id_y_usuario():
-    a = destino_desde_manual(DestinoManual("id", "-1004395327760"))
-    assert (a.id, a.tipo, valor_canal(a)) == (-1004395327760, "manual", "-1004395327760")
+    a = destino_desde_manual(DestinoManual("id", "-1007000000008"))
+    assert (a.id, a.tipo, valor_canal(a)) == (-1007000000008, "manual", "-1007000000008")
     b = destino_desde_manual(DestinoManual("usuario", "@mi_nube"))
     assert (b.titulo, valor_canal(b)) == ("@mi_nube", "@mi_nube")
     assert etiquetas_destino(b) == []
