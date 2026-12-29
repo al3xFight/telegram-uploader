@@ -28,7 +28,7 @@ from .gui_modelo import (
 from .i18n import t, traductor
 from .registro import cargar_historial
 
-def construir_pantalla_config(config: dict, actualizar, estado_cambios=None) -> ft.Column:  # noqa: C901, PLR0915 - pendiente de dividir
+def construir_pantalla_config(config: dict, actualizar, estado_cambios=None, al_cerrar_sesion=None) -> ft.Column:  # noqa: C901, PLR0915 - pendiente de dividir
     """Pantalla de configuración. `actualizar` redibuja la ventana."""
     campos = crear_formulario(config)
     pendiente: dict = {}
@@ -185,7 +185,7 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None) -> 
     esenciales = ft.Column([
         ft.Container(content=ft.Text(t("gui_section_esenciales")), visible=False),
         _seccion_ajustes(t("gui_ajustes_cuenta"), [
-            _cuenta_seccion(config, estado, actualizar),
+            _cuenta_seccion(config, estado, actualizar, al_cerrar_sesion),
         ]),
         _seccion_ajustes(t("gui_ajustes_destino"), [
             _destino_seccion(config, campos, idioma, estado, actualizar, marcar_cambios, pendiente),

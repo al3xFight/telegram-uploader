@@ -40,6 +40,34 @@ def _mostrar_vista(
     return al_pulsar
 
 
+def _preguntar_descartar(page: ft.Page, estado_cambios: dict, al_continuar) -> None:
+    if not estado_cambios.get("pendiente"):
+        al_continuar()
+        return
+    def _cancelar(_e) -> None:
+        dialogo.open = False
+        page.update()
+    def _descartar(_e) -> None:
+        dialogo.open = False
+        descartar = estado_cambios.get("descartar")
+        if callable(descartar):
+            descartar()
+        al_continuar()
+    dialogo = ft.AlertDialog(
+        modal=True,
+        title=ft.Text(t("gui_cambios_sin_guardar_titulo")),
+        content=ft.Text(t("gui_cambios_sin_guardar_texto")),
+        actions=[
+            ft.TextButton(content=ft.Text(t("gui_btn_cancelar")), on_click=_cancelar),
+            ft.FilledButton(content=ft.Text(t("gui_cambios_descartar")), on_click=_descartar),
+        ],
+    )
+    if dialogo not in page.overlay:
+        page.overlay.append(dialogo)
+    dialogo.open = True
+    page.update()
+
+
 async def main(page: ft.Page):  # noqa: C901, PLR0915 - pendiente de dividir
     config = cargar_config()
     if config.get("idioma") in ("es", "en"):
@@ -69,8 +97,15 @@ async def main(page: ft.Page):  # noqa: C901, PLR0915 - pendiente de dividir
             subida_ctrl.refrescar_contexto()
             page.update()
 
+        def _al_cerrar_sesion() -> None:
+            _aplicar_estado_navegacion()
+            subida.visible = False
+            ajustes.visible = False
+            asistente.visible = True
+            page.update()
+
         estado_cambios = {"pendiente": False, "descartar": None}
-        ajustes = construir_pantalla_config(config, _tras_guardar_ajustes, estado_cambios)
+        ajustes = construir_pantalla_config(config, _tras_guardar_ajustes, estado_cambios, _al_cerrar_sesion)
 
         boton_subida = ft.Button(content=ft.Text(t("gui_nav_subida")), icon=ft.Icons.UPLOAD)
         boton_ajustes = ft.Button(content=ft.Text(t("gui_config_title")), icon=ft.Icons.SETTINGS)
@@ -84,44 +119,20 @@ async def main(page: ft.Page):  # noqa: C901, PLR0915 - pendiente de dividir
             barra_nav_fila.visible = visible_nav
             separador_nav.visible = visible_nav
 
-        def _preguntar_descartar(al_continuar) -> None:
-            if not estado_cambios.get("pendiente"):
-                al_continuar()
-                return
-            def _cancelar(_e) -> None:
-                dialogo.open = False
-                page.update()
-            def _descartar(_e) -> None:
-                dialogo.open = False
-                descartar = estado_cambios.get("descartar")
-                if callable(descartar):
-                    descartar()
-                al_continuar()
-            dialogo = ft.AlertDialog(
-                modal=True,
-                title=ft.Text(t("gui_cambios_sin_guardar_titulo")),
-                content=ft.Text(t("gui_cambios_sin_guardar_texto")),
-                actions=[
-                    ft.TextButton(content=ft.Text(t("gui_btn_cancelar")), on_click=_cancelar),
-                    ft.FilledButton(content=ft.Text(t("gui_cambios_descartar")), on_click=_descartar),
-                ],
-            )
-            if dialogo not in page.overlay:
-                page.overlay.append(dialogo)
-            dialogo.open = True
-            page.update()
-
         def _ir_subida(ev):
             def _continuar():
                 subida_ctrl.refrescar_tras_config()
                 subida_ctrl.iniciar_cuenta()
                 _aplicar_estado_navegacion()
                 _mostrar_vista(subida, (subida, asistente, ajustes), boton_subida, botones_nav, page)(ev)
-            _preguntar_descartar(_continuar)
+            _preguntar_descartar(page, estado_cambios, _continuar)
 
         def _al_guardar_asistente() -> None:
             subida_ctrl.refrescar_tras_config()
             _aplicar_estado_navegacion()
+            page.controls.clear()
+            construir()
+            page.update()
 
         asistente = construir_pantalla_asistente(
             config, page, _ir_subida, al_guardar_ok=_al_guardar_asistente,
@@ -132,7 +143,7 @@ async def main(page: ft.Page):  # noqa: C901, PLR0915 - pendiente de dividir
         boton_subida.on_click = _ir_subida
         ir_a_config_base = _mostrar_vista(ajustes, todas_vistas, boton_ajustes, botones_nav, page)
         def ir_a_config(ev):
-            _preguntar_descartar(lambda: ir_a_config_base(ev))
+            _preguntar_descartar(page, estado_cambios, lambda: ir_a_config_base(ev))
         boton_ajustes.on_click = ir_a_config
         subida_ctrl.establecer_accion_config(ir_a_config)
 

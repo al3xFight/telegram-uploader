@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from functools import partial
 from typing import Callable
 
+from .constantes import sesion_existe
 from .config import config_incompleta
 from .errores import ErrorDeUso
 from .medios import render_plantilla  # noqa: F401
@@ -348,7 +349,7 @@ def mostrar_navegacion_principal(config: dict) -> bool:
 
     El atajo de desarrollo (TU_PASO válido) fuerza el asistente aunque la configuración esté completa.
     """
-    return not config_incompleta(config) and not atajo_desarrollo_activo()
+    return not config_incompleta(config) and sesion_existe() and not atajo_desarrollo_activo()
 
 
 def _paso_desde_entorno() -> int | None:

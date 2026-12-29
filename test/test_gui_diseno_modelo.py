@@ -88,14 +88,25 @@ def test_helpers_asistente_y_conexion_gui():
 
 def test_navegacion_principal_oculta_cuando_config_incompleta(monkeypatch):
     monkeypatch.delenv("TU_PASO", raising=False)
+    from telegram_uploader import gui_modelo
     from telegram_uploader.gui_modelo import mostrar_navegacion_principal
 
     assert mostrar_navegacion_principal({}) is False
     assert mostrar_navegacion_principal({"api_id": "", "api_hash": "x", "canal": "@c"}) is False
+    monkeypatch.setattr(gui_modelo, "sesion_existe", lambda: True)
     assert mostrar_navegacion_principal({"api_id": 123, "api_hash": "abc", "canal": "@c"}) is True
 
     codigo_gui = fuente_gui()
     assert "mostrar_navegacion_principal" in codigo_gui
+
+def test_navegacion_principal_oculta_sin_sesion(monkeypatch):
+    monkeypatch.delenv("TU_PASO", raising=False)
+    from telegram_uploader import gui_modelo
+    from telegram_uploader.gui_modelo import mostrar_navegacion_principal
+
+    monkeypatch.setattr(gui_modelo, "sesion_existe", lambda: False)
+    assert mostrar_navegacion_principal({"api_id": 123, "api_hash": "abc", "canal": "@c"}) is False
+
 
 
 def test_asistente_cinco_pasos_y_paridad_claves_nuevas():

@@ -10,17 +10,17 @@ from telegram_uploader.i18n import STRINGS
 
 
 def test_limpiar_codigo_deja_solo_digitos():
-    assert limpiar_codigo("12345") == "12345"
-    assert limpiar_codigo("12 345") == "12345"
-    assert limpiar_codigo("Tu código es 12345") == "12345"
-    assert limpiar_codigo("1234567") == "12345"
+    assert limpiar_codigo("123456") == "123456"
+    assert limpiar_codigo("12 3456") == "123456"
+    assert limpiar_codigo("Tu código es 123456") == "123456"
+    assert limpiar_codigo("1234567") == "123456"
     assert limpiar_codigo(None) == ""
     assert limpiar_codigo("abc") == ""
 
 
 def test_codigo_completo():
-    assert codigo_completo("12 345")
-    assert not codigo_completo("1234")
+    assert codigo_completo("12 3456")
+    assert not codigo_completo("12345")
     assert not codigo_completo("")
 
 

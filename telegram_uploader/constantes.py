@@ -26,6 +26,11 @@ DIRECTORIO_BASE = calcular_directorio_base()
 DATOS = DIRECTORIO_BASE / "datos"
 CONFIG_PATH = DIRECTORIO_BASE / "config.json"
 SESSION_NAME = str(DIRECTORIO_BASE / "sesion_telegram")
+
+
+def sesion_existe() -> bool:
+    """Indica si hay una sesión de Telegram guardada en disco."""
+    return Path(SESSION_NAME + ".session").exists()
 REGISTRO_SUBIDOS = str(DATOS / "subidos.json")
 PARCIALES_SUBIDA = str(DATOS / "parciales.json")
 HISTORIAL_SUBIDA = str(DATOS / "historial.json")

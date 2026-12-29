@@ -95,6 +95,7 @@ def construir_comando(flet: str) -> list[str]:
         "--product-version",
         VERSION,
         "--pyinstaller-build-args=--exclude-module=chardet",
+        "--windowed",
         f"--add-data={BANDERAS_ORIGEN};telegram_uploader/assets/banderas",
     ]
 
