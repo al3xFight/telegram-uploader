@@ -14,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ### Corregido
 - Reparación de `gui_ajustes.py` tras el recorte: se restauran cierres de secciones y el `try/except` de `valor_vel` en `descartar()`; comportamiento idéntico al anterior (las 496 pruebas previas siguen en verde).
+
 ## [1.5.0] - 2026-12-01
 
 ### Añadido

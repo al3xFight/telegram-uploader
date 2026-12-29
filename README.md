@@ -177,7 +177,11 @@ Se guardan junto a `subir_a_telegram.py` (o junto a `TelegramUploader.exe`, si u
 |---|---|
 | `config.json` | Tu configuración |
 | `sesion_telegram.session` | Sesión iniciada de Telegram |
-| `subidos.json` | Registro de archivos ya subidos |
+| `datos/subidos.json` | Registro de archivos ya subidos |
+| `datos/parciales.json` | Estado parcial de subidas por partes |
+| `datos/cache/destinos.json` | Caché de la lista de destinos |
+
+Los tres archivos de `datos/` se migran solos desde la raíz la primera vez que arranca la 1.6.0 (o posterior). **Aviso:** si vuelves a una versión anterior a la 1.6.0 después de migrar, puede volver a subir archivos que ya estaban en el registro, porque la versión antigua los busca en la raíz.
 
 ## Para desarrolladores
 
