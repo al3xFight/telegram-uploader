@@ -53,7 +53,8 @@ def _get_video_creation_time(ruta: Path):
     ]
     try:
         result = subprocess.run(  # noqa: S603 - lista fija, sin shell
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15, check=False)
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15, check=False,
+    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         value = result.stdout.strip()
         if not value:
             return None
@@ -91,7 +92,8 @@ def obtener_atributos_video(ruta: Path):
     ]
     try:
         result = subprocess.run(  # noqa: S603 - lista fija, sin shell
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15, check=False)
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=15, check=False,
+    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         data = json.loads(result.stdout)
         stream = (data.get("streams") or [{}])[0]
         width = int(stream.get("width", 0) or 0)
@@ -124,7 +126,8 @@ def generar_miniatura(ruta: Path, duracion: float = 0.0):
     ]
     try:
         result = subprocess.run(  # noqa: S603 - lista fija, sin shell
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, check=False)
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20, check=False,
+    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if result.returncode == 0 and destino.exists() and destino.stat().st_size > 0:
             return destino
     except (subprocess.SubprocessError, OSError) as e:

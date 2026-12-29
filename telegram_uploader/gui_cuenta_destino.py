@@ -57,7 +57,19 @@ def _borrar_sesion_local(api_id: int | None) -> None:
                                    f"cuenta_{api_id}.jpg"))
 
 
-def _cuenta_seccion(config: dict, estado: ft.Text, actualizar) -> ft.Column:  # noqa: C901, PLR0915
+def _avisar_ocupado(control) -> None:
+    """Muestra un aviso de «ocupado» sobre el control si tiene página."""
+    page = getattr(control, "page", None)
+    if page is None:
+        return
+    with contextlib.suppress(Exception):
+        barra = ft.SnackBar(content=ft.Text(t("gui_cerrar_sesion_ocupado")))
+        page.overlay.append(barra)
+        barra.open = True
+        page.update()
+
+
+def _cuenta_seccion(config: dict, estado: ft.Text, actualizar, al_cerrar_sesion=None) -> ft.Column:  # noqa: C901, PLR0915
     """Cuenta real (nombre/teléfono/foto) y Cerrar sesión con confirmación."""
     api_id = config.get("api_id")
     api_hash = str(config.get("api_hash") or "")
@@ -71,23 +83,24 @@ def _cuenta_seccion(config: dict, estado: ft.Text, actualizar) -> ft.Column:  # 
                           disabled=not api_id)
 
     async def _cargar() -> None:
-        if not api_id:
+        _api_id = config.get("api_id") or api_id
+        if not _api_id:
             return
         try:
             cuenta = await asyncio.wait_for(
-                sesion_para(int(api_id), api_hash).con(cuenta_de_cliente), 20)
+                sesion_para(int(_api_id), api_hash).con(cuenta_de_cliente), 20)
         except (TypeError, ValueError, OSError, asyncio.TimeoutError):
             cuenta = None
         if cuenta is None:
             nombre.value = t("gui_cuenta_no_disponible")
         else:
-            nombre.value = str(getattr(cuenta, "nombre", "") or "") or str(api_id)
+            nombre.value = str(getattr(cuenta, "nombre", "") or "") or str(_api_id)
             telefono = str(getattr(cuenta, "telefono", "") or "")
             _plan = t("gui_cuenta_premium") if getattr(cuenta, "premium", False) else t("gui_cuenta_gratis")
             if getattr(cuenta, "restricted", False):
                 _plan += " · " + t("gui_cuenta_restringida")
             sub.value = ((enmascarar_telefono(telefono) + " · " if telefono else "")
-                         + f"api_id {api_id} · " + _plan)
+                         + f"api_id {_api_id} · " + _plan)
             foto = getattr(cuenta, "foto", None)
             if foto:
                 avatar.foreground_image_src = str(foto)
@@ -109,13 +122,7 @@ def _cuenta_seccion(config: dict, estado: ft.Text, actualizar) -> ft.Column:  # 
 
     async def _confirmar(_e):
         if _ESTADO_SUBIDA["subiendo"]:
-            _pg = getattr(nombre, "page", None)
-            if _pg is not None:
-                with contextlib.suppress(Exception):
-                    _bar = ft.SnackBar(content=ft.Text(t("gui_cerrar_sesion_ocupado")))
-                    _pg.overlay.append(_bar)
-                    _bar.open = True
-                    _pg.update()
+            _avisar_ocupado(nombre)
             return
         with contextlib.suppress(RuntimeError):
             await cerrar_todas()
@@ -125,6 +132,8 @@ def _cuenta_seccion(config: dict, estado: ft.Text, actualizar) -> ft.Column:  # 
         estado.value = t("gui_cerrar_sesion_hecho")
         estado.color = ft.Colors.GREEN
         actualizar()
+        if callable(al_cerrar_sesion):
+            al_cerrar_sesion()
 
     dialogo = ft.AlertDialog(
         modal=True,
@@ -143,11 +152,7 @@ def _cuenta_seccion(config: dict, estado: ft.Text, actualizar) -> ft.Column:  # 
         if page is None:
             return
         if _ESTADO_SUBIDA["subiendo"]:
-            with contextlib.suppress(Exception):
-                _bar = ft.SnackBar(content=ft.Text(t("gui_cerrar_sesion_ocupado")))
-                page.overlay.append(_bar)
-                _bar.open = True
-                page.update()
+            _avisar_ocupado(nombre)
             return
         if dialogo not in page.overlay:
             page.overlay.append(dialogo)

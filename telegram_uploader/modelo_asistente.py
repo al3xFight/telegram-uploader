@@ -313,7 +313,7 @@ def api_hash_formato_valido(api_hash_texto: str | None) -> bool:
     return re.fullmatch(r"[0-9a-fA-F]{32}", (api_hash_texto or "").strip()) is not None
 
 
-LARGO_CODIGO = 5  # el código de Telegram tiene 5 dígitos
+LARGO_CODIGO = 6  # el código de Telegram tiene 6 dígitos
 
 
 def limpiar_codigo(texto) -> str:
