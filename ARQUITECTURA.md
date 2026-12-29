@@ -49,7 +49,7 @@ ya subido y funciona en español e inglés.
 | `telegram_uploader/gui_dialogos.py` | Diálogos de historial, datos de inicio de sesión y código QR. |
 | `telegram_uploader/gui_comun.py` | Constantes, estado compartido y piezas visuales comunes de la ventana. |
 | `telegram_uploader/cli.py` | Argumentos, validación y preparación de la `Solicitud`; llama a `servicio.ejecutar_servicio`. Captura `ErrorDeUso` y lo convierte en mensaje y código de salida 1. Incluye `ReporteRich`, la barra de progreso de la consola. Es el único que conoce a todos. |
-| `test/` | Pruebas con `pytest` (cliente de Telegram simulado, nunca se conecta). |
+| `test/` | Pruebas con `pytest` (cliente de Telegram simulado, nunca se conecta). Incluye `test_config_antigua.py`: una configuración con claves de opciones retiradas sigue cargando y no se reescribe al guardar. |
 | `herramientas/contexto.py` | Genera el contexto para pegar a una IA. |
 
 **Regla de dependencias:** solo hacia abajo, nunca en círculo.

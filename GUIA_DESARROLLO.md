@@ -128,7 +128,7 @@ python subir_a_telegram.py --lang es --help      # debe aparecer --limite
 ```
 
 ### 4.7 Documentación y versión
-- `constantes.py`: `VERSION = "1.3.0"`
+- `constantes.py`: `VERSION = "1.6.0"`
 - `CHANGELOG.md`: nueva sección `1.3.0` con "Agregado: opción `--limite N`".
 - `README.md`: agrega `--limite` a la tabla de opciones.
 - `ARQUITECTURA.md`: agrega la receta "quiero limitar archivos por ejecución → toco cli, i18n".

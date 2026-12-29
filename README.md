@@ -17,7 +17,7 @@ repetitivo. Este programa lo hace por ti:
 - Sube **toda una carpeta** de una vez, en orden cronológico.
 - **No repite** lo que ya subiste: recuerda los archivos enviados entre ejecuciones.
 - Respeta los **límites de Telegram**: espera entre subidas y reintenta solo si hay un error.
-- - Funciona desde la terminal o con una **ventana de escritorio** (opcional); no hay que editar archivos a mano.
+- Funciona desde la terminal o con una **ventana de escritorio** (opcional); no hay que editar archivos a mano.
 - Si se corta la conexión a mitad de un archivo grande, **retoma desde donde quedó** en lugar de empezar de nuevo (dentro de la misma ejecución).
 
 ## Antes de empezar
@@ -171,7 +171,7 @@ El resultado queda en `dist\TelegramUploader\` y el programa muestra el hash SHA
 
 ## Archivos que crea
 
-Se guardan junto a `subir_a_telegram.py` (o junto a `TelegramUploader.exe`, si usas el ejecutable):
+Se guardan junto a `subir_a_telegram.py` (o junto a `TelegramUploader.exe`, si usas el ejecutable). Los datos de ejecución (registro, parciales y caché de destinos) van en la subcarpeta `datos/`:
 
 | Archivo | Contenido |
 |---|---|
