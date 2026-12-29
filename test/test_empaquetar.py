@@ -33,4 +33,7 @@ def test_version_soportada_solo_acepta_la_verificada():
 
 def test_el_comando_excluye_chardet_por_su_licencia():
     comando = empaquetar.construir_comando("flet")
-    assert "--pyinstaller-build-args=--exclude-module=chardet" in comando
+    args_pyinstaller = [c for c in comando if c.startswith("--pyinstaller-build-args=")]
+    assert len(args_pyinstaller) == 1
+    assert "--exclude-module=chardet" in args_pyinstaller[0]
+    assert "--windowed" in args_pyinstaller[0]
