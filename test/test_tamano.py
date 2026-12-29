@@ -13,7 +13,7 @@ MODULOS_PENDIENTES = {
 FUNCIONES_PENDIENTES = {
     "telegram_uploader/gui.py::main": 121,
     "telegram_uploader/gui.py::main.construir": 94,
-    "telegram_uploader/gui_ajustes.py::construir_pantalla_config": 335,
+    "telegram_uploader/gui_ajustes.py::construir_pantalla_config": 280,
     "telegram_uploader/gui_asistente.py::construir_pantalla_asistente": 148,
     "telegram_uploader/gui_cuenta_destino.py::_cuenta_seccion": 95,
     "telegram_uploader/gui_cuenta_destino.py::_destino_seccion": 341,

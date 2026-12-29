@@ -51,7 +51,6 @@ ETIQUETAS = {
     "pausa_min": "gui_label_pausa_min",
     "pausa_max": "gui_label_pausa_max",
     "plantilla": "gui_label_plantilla",
-    "hora": "gui_label_hora",
 }
 IDIOMAS = (("es", "Español"), ("en", "English"))  # nombres propios de cada idioma
 
