@@ -110,3 +110,12 @@ def dibujar_codigo_qr(url: str) -> ft.Container:
         bgcolor=ft.Colors.WHITE,
         border_radius=12,
     )
+
+
+def avisar_migracion(page, fallidos: list) -> None:
+    """Muestra el aviso de migración en la ventana; el ejecutable no tiene consola."""
+    if not fallidos:
+        return
+    dialogo = ft.AlertDialog(content=ft.Text(t("log_migracion_fallo", n=len(fallidos))))
+    page.overlay.append(dialogo)
+    dialogo.open = True

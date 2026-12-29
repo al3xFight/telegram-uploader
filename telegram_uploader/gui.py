@@ -5,15 +5,17 @@ gui_modelo.py, que sí se prueba con pytest. Requiere: pip install -r requiremen
 """
 import flet as ft
 
-from .config import cargar_config
-from .constantes import VERSION, migrar_datos
+from .config import cargar_config, migrar_y_avisar
+from .constantes import VERSION
 from .gui_ajustes import construir_pantalla_config
 from .gui_asistente import construir_pantalla_asistente
 from .gui_comun import ANCHO_CONTENIDO, COLOR_ACENTO, COLOR_FONDO_OSCURO, _superficie_tarjeta
+from .gui_dialogos import avisar_migracion
 from .gui_modelo import idioma_del_sistema, mostrar_navegacion_principal
 from .gui_subida import PantallaSubida
 from .i18n import t, traductor
 from .sesion import cerrar_todas
+
 
 def _marcar_nav(activo: ft.Button, *inactivos: ft.Button) -> None:
     activo.bgcolor = COLOR_ACENTO
@@ -39,8 +41,6 @@ def _mostrar_vista(
 
 
 async def main(page: ft.Page):  # noqa: C901, PLR0915 - pendiente de dividir
-    migrar_datos()
-    migrar_datos()
     config = cargar_config()
     if config.get("idioma") in ("es", "en"):
         traductor.idioma = config["idioma"]
@@ -55,6 +55,7 @@ async def main(page: ft.Page):  # noqa: C901, PLR0915 - pendiente de dividir
     page.theme_mode = ft.ThemeMode.SYSTEM
     page.padding = 28
     page.scroll = None
+    avisar_migracion(page, migrar_y_avisar())
 
     def construir() -> None:  # noqa: C901, PLR0915 - pendiente de dividir
         subida_ctrl = PantallaSubida(config, page)

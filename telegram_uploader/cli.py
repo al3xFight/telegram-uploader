@@ -22,9 +22,10 @@ from .config import (
     cargar_config,
     config_existe,
     ejecutar_modo_config,
+    migrar_y_avisar,
 )
 from .consola import console, log
-from .constantes import VERSION, migrar_datos
+from .constantes import VERSION
 from .errores import ErrorDeUso
 from .i18n import elegir_idioma_interactivo, t, traductor
 from .medios import FFMPEG_DISPONIBLE
@@ -142,9 +143,9 @@ class ReporteRich(ReporteProgreso):
             self._progress.advance(self._id_total, 1)
 
 async def flujo_principal():
-    migrar_datos()
     config = cargar_config()
     configurar_idioma(config, sys.argv)
+    migrar_y_avisar()
     mostrar_banner()
 
     args = construir_parser().parse_args()

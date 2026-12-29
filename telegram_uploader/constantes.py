@@ -72,15 +72,20 @@ CONFIG_DEFAULTS = {
     "resumenFin": True,
 }
 
-def migrar_datos() -> None:
-    """Mueve los datos antiguos de la raíz a la carpeta datos/ (una vez)."""
+def migrar_datos() -> list[Path]:
+    """Mueve los datos antiguos de la raíz a la carpeta datos/ (una vez).
+
+    No pisa un archivo que ya esté en datos/. Devuelve los archivos que no se
+    pudieron mover, para que quien la llama avise a la persona.
+    """
     import shutil
+    fallidos: list[Path] = []
     if not DIRECTORIO_BASE.exists():
-        return
+        return fallidos
     try:
         DATOS.mkdir(parents=True, exist_ok=True)
     except OSError:
-        return
+        return [DATOS]
     movimientos = [
         (DIRECTORIO_BASE / "subidos.json", DATOS / "subidos.json"),
         (DIRECTORIO_BASE / "parciales.json", DATOS / "parciales.json"),
@@ -93,4 +98,5 @@ def migrar_datos() -> None:
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 shutil.move(str(origen), str(destino))
             except OSError:
-                pass
+                fallidos.append(origen)
+    return fallidos

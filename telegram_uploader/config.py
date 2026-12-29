@@ -7,7 +7,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from .consola import console, log
-from .constantes import CONFIG_DEFAULTS, CONFIG_PATH
+from .constantes import CONFIG_DEFAULTS, CONFIG_PATH, migrar_datos
 from .i18n import elegir_idioma_interactivo, t, traductor
 
 CARACTERES_VISIBLES = 4  # cuántos caracteres finales se muestran al enmascarar
@@ -224,3 +224,11 @@ def asegurar_configuracion(config: dict) -> dict:
         config["idioma"] = traductor.idioma
         guardar_config(config)
     return config
+
+
+def migrar_y_avisar() -> list:
+    """Migra los datos antiguos a datos/, avisa si algo falló y devuelve lo que no se movió."""
+    fallidos = migrar_datos()
+    if fallidos:
+        log.warning(t("log_migracion_fallo", n=len(fallidos)))
+    return fallidos

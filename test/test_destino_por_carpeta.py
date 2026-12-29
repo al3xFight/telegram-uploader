@@ -21,8 +21,8 @@ def test_clave_vacia():
 
 def test_recuerda_y_recupera(tmp_path):
     carpeta = str(tmp_path / "a")
-    mapa = recordar_destino({}, carpeta, "-1004395327760")
-    assert destino_recordado(mapa, carpeta + os.sep) == "-1004395327760"
+    mapa = recordar_destino({}, carpeta, "-1007000000008")
+    assert destino_recordado(mapa, carpeta + os.sep) == "-1007000000008"
 
 
 def test_carpeta_desconocida_devuelve_vacio(tmp_path):

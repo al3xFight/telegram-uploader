@@ -33,6 +33,8 @@ STRINGS = {
         "label_pausa_min": "Pausa mínima entre subidas en segundos (anti-spam)",
         "label_pausa_max": "Pausa máxima entre subidas en segundos",
         "config_saved": "Configuración guardada en config.json",
+        "log_migracion_fallo": "No se pudieron mover {n} archivo(s) a la carpeta datos/. "
+                               "Cierra los programas que los usen y vuelve a abrir antes de subir.",
         "config_table_title": "Configuración actual",
         "row_idioma": "0. Idioma",
         "row_api_id": "1. api_id",
@@ -486,6 +488,8 @@ STRINGS = {
         "label_pausa_min": "Minimum pause between uploads in seconds (anti-spam)",
         "label_pausa_max": "Maximum pause between uploads in seconds",
         "config_saved": "Configuration saved to config.json",
+        "log_migracion_fallo": "Could not move {n} file(s) to the datos/ folder. "
+                               "Close any program using them and reopen before uploading.",
         "config_table_title": "Current configuration",
         "row_idioma": "0. Language",
         "row_api_id": "1. api_id",
