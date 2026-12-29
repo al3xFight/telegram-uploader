@@ -46,6 +46,8 @@ Interfaz gráfica de escritorio con Flet (versión base: configuración, inicio 
 | #24 | El programa falla si se redirige su salida en Windows (UnicodeEncodeError) | bug | media | Pendiente |
 | #25 | Empaquetar la interfaz gráfica como ejecutable de Windows | funcion | alta | Cerrado |
 | #29 | Inicio de sesión por QR en la interfaz gráfica | funcion | media | Cerrado |
+| #50 | Quitar de Ajustes las opciones sin efecto (PR de la 1.6.0) | deuda | alta | Cerrado |
+| #51 | Opciones de Ajustes retiradas en 1.6.0 (reimplementar más adelante) | funcion | baja | Abierto |
 
 Los elementos #10, #11, #12 y #17 son ideas de evolución pospuestas, fuera del alcance actual (sección 2). Se retoman mediante el proceso de la sección 5.
 

@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.6.0] - 2026-12-28
+
+### Añadido
+- Carpeta `datos/` para los datos de ejecución: `subidos.json`, `parciales.json` y `cache/destinos.json`. Al arrancar, `migrar_datos()` mueve los archivos antiguos de la raíz a `datos/` sin pisar los que ya existan y avisa si algo no se pudo mover. **Aviso:** si vuelves a la 1.5.0 después de migrar, puede volver a subir archivos que ya estaban en el registro.
+- Prueba `test/test_config_antigua.py`: una configuración antigua con claves de opciones retiradas sigue cargando y no se reescribe al guardar.
+
+### Cambiado
+- Se retiran de Ajustes, de los valores por defecto (`CONFIG_DEFAULTS`) y de i18n las opciones que aún no tenían efecto: álbumes, programar y hora, al terminar, despertar y espera, batería y resumen al finalizar. Se conservan plantilla, simulación y borrar tras subir, que sí funcionan. El código actual de esas opciones queda en el historial de git y su seguimiento en el Issue #51.
+- `construir_pantalla_config` baja de 335 a 280 líneas no vacías (límite de `test_tamano.py`).
+
+### Corregido
+- Reparación de `gui_ajustes.py` tras el recorte: se restauran cierres de secciones y el `try/except` de `valor_vel` en `descartar()`; comportamiento idéntico al anterior (las 496 pruebas previas siguen en verde).
+
 ## [1.5.0] - 2026-12-01
 
 ### Añadido

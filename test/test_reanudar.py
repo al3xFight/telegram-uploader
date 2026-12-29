@@ -77,7 +77,7 @@ class RegistroFalso:
     def __init__(self):
         self.mensajes = []
 
-    def info(self, mensaje):
+    def info(self, mensaje, **kwargs):
         self.mensajes.append(mensaje)
 
     warning = info

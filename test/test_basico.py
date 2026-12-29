@@ -1,5 +1,4 @@
 """Pruebas que fijan el comportamiento ACTUAL de funciones puras y de persistencia."""
-import json
 
 from datetime import datetime
 

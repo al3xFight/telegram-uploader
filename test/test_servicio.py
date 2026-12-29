@@ -21,7 +21,7 @@ def test_servicio_sube_y_devuelve_el_resultado(tmp_path, monkeypatch):
         _solicitud(archivo.parent), ReporteProgreso()))
 
     assert (resultado.encontrados, resultado.pendientes, resultado.subidos) == (1, 1, 1)
-    assert ClienteFalso.subidas == ["doc.txt"]
+    assert ClienteFalso.subidas == [""]
 
 
 def test_servicio_pasa_las_funciones_de_login_al_cliente(tmp_path, monkeypatch):

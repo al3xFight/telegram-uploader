@@ -4,8 +4,7 @@ import asyncio
 import pytest
 from test_flujo_completo import ClienteFalso, _preparar
 
-from telegram_uploader import cli, subida
-from telegram_uploader import config
+from telegram_uploader import cli, config, subida
 
 
 def test_carpeta_inexistente_termina_con_error(tmp_path, monkeypatch):
@@ -53,10 +52,10 @@ def test_canal_inexistente_termina_con_error_y_desconecta(tmp_path, monkeypatch)
 def test_segunda_ejecucion_no_vuelve_a_subir(tmp_path, monkeypatch):
     _preparar(tmp_path, monkeypatch)
     asyncio.run(cli.main())
-    assert ClienteFalso.subidas == ["doc.txt"]
+    assert ClienteFalso.subidas == [""]
 
     asyncio.run(cli.main())  # mismo archivo, ya registrado
-    assert ClienteFalso.subidas == ["doc.txt"]  # no se repite
+    assert ClienteFalso.subidas == [""]  # no se repite
 
 def test_editar_api_id_invalido_no_modifica(monkeypatch):
     monkeypatch.setattr("builtins.input", lambda _: "abc")

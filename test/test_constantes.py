@@ -31,7 +31,7 @@ def test_rutas_de_datos_cuelgan_del_directorio_base_del_ejecutable(
         base = tmp_path.resolve()
         assert constantes.CONFIG_PATH == base / "config.json"
         assert constantes.SESSION_NAME == str(base / "sesion_telegram")
-        assert constantes.REGISTRO_SUBIDOS == str(base / "subidos.json")
+        assert constantes.REGISTRO_SUBIDOS == str(base / "datos" / "subidos.json")
     finally:
         monkeypatch.undo()
         importlib.reload(constantes)

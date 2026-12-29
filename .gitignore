@@ -2,6 +2,7 @@
 config.json
 *.session
 *.session-journal
+*.session*
 
 # Estado local del programa
 subidos.json
@@ -23,3 +24,8 @@ contexto.txt
 dist/
 build/
 *.spec
+
+# Caché local de destinos (nombres de chats privados)
+cache/
+datos/
+*.bak_*
