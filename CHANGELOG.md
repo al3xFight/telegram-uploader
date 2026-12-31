@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [1.6.1] - 2026-12-31
+
+### Corregido
+- Al redirigir la salida en Windows ya no falla por caracteres que la página de códigos no puede representar: la salida redirigida se escribe en UTF-8. (#24)
+- Si la sesión guardada ya no es válida (Telegram deja de reconocerla), la ventana lleva al asistente en lugar de quedarse con un error. (#52)
+- Marcar o desmarcar «simulación» y «borrar tras subir» en Ajustes habilita el botón Guardar y el cambio se conserva al guardar.
+- El campo del código de inicio de sesión admite los 6 dígitos que usa Telegram.
+
+### Cambiado
+- Los avisos de la ventana (mensajes emergentes) ya no ocultan errores inesperados; solo se ignoran los fallos esperables al actualizar la página.
+- Se documenta en el código por qué la conexión y la espera de tareas capturan interrupciones para limpiar antes de relanzar.
+- El ejecutable de Windows se genera sin ventana de consola.
+
+
 ## [1.6.0] - 2026-12-28
 
 ### Añadido
