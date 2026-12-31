@@ -45,11 +45,10 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None, al_
         return (
             tuple(str(c.value or "") for c in campos.values()),
             str(idioma.value or ""),
-            str(pendiente.get("canal", config.get("canal")) or ""),
-            str(pendiente.get("canal_nombre", config.get("canal_nombre")) or ""),
+            *(str(pendiente.get(k, config.get(k)) or "") for k in ("canal", "canal_nombre")),
             str(pendiente.get("tema_id", config.get("tema_id")) or ""),
             str(pendiente.get("tema_nombre", config.get("tema_nombre")) or ""),
-            bool(pendiente.get("es_foro", config.get("es_foro"))),
+            *(bool(pendiente.get(k, config.get(k))) for k in ("es_foro", "dry_run", "borrar_tras_subir")),
         )
 
     snapshot = _foto_estado()
@@ -99,7 +98,7 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None, al_
         nonlocal snapshot
         if boton_guardar.disabled:
             return
-        for clave in ("canal", "canal_nombre", "tema_id", "tema_nombre", "es_foro"):
+        for clave in ("canal", "canal_nombre", "tema_id", "tema_nombre", "es_foro", "dry_run", "borrar_tras_subir"):
             if clave in pendiente:
                 config[clave] = pendiente[clave]
         if _ESTADO_SUBIDA["subiendo"]:
@@ -188,7 +187,7 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None, al_
             _cuenta_seccion(config, estado, actualizar, al_cerrar_sesion),
         ]),
         _seccion_ajustes(t("gui_ajustes_destino"), [
-            _destino_seccion(config, campos, idioma, estado, actualizar, marcar_cambios, pendiente),
+            _destino_seccion(config, campos, idioma, estado, actualizar, marcar_cambios, pendiente, al_cerrar_sesion),
             _campo_en_rejilla(campos["canal"], ancho_md=12),
         ]),
         _seccion_ajustes(t("gui_ajustes_general"), [_campo_en_rejilla(idioma, ancho_md=12)]),
@@ -245,7 +244,7 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None, al_
             curve=ft.AnimationCurve.EASE_OUT)
 
     def _marcar_opcion(clave: str, valor: bool) -> None:
-        config[clave] = bool(valor)
+        pendiente[clave] = bool(valor)
         marcar_cambios()
         actualizar()
     avanzado = _seccion_desplegable(
