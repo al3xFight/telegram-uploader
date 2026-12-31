@@ -52,9 +52,11 @@ class SesionCompartida:
                         await asyncio.sleep(0.2)
                         try:
                             await cliente.connect()
+                        # BaseException: limpia y relanza (incluye Ctrl+C).
                         except BaseException:
                             await self._desconectar(cliente)
                             raise
+                    # BaseException: limpia y relanza (incluye Ctrl+C).
                     except BaseException:
                         await self._desconectar(cliente)
                         raise

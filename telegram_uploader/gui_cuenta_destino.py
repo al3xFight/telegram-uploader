@@ -63,7 +63,7 @@ def _avisar_ocupado(control) -> None:
     page = getattr(control, "page", None)
     if page is None:
         return
-    with contextlib.suppress(Exception):
+    with contextlib.suppress(RuntimeError):
         barra = ft.SnackBar(content=ft.Text(t("gui_cerrar_sesion_ocupado")))
         page.overlay.append(barra)
         barra.open = True
@@ -513,7 +513,7 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
         dialogo.open = True
         page.update()
         if _abrir_dialogo:
-            with contextlib.suppress(Exception):
+            with contextlib.suppress(RuntimeError):
                 page.open(dialogo)
 
     boton = ft.OutlinedButton(content=ft.Text(t("gui_ajustes_cambiar")),

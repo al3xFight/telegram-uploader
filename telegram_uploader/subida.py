@@ -95,6 +95,7 @@ async def esperar_o_cancelar(tareas: list) -> None:
     """Espera todas las tareas; si una falla, cancela las demás para que no sigan en segundo plano."""
     try:
         await asyncio.gather(*tareas)
+    # BaseException: limpia y relanza (incluye Ctrl+C).
     except BaseException:
         for tarea in tareas:
             tarea.cancel()
