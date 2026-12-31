@@ -109,7 +109,7 @@ def construir_pantalla_config(config: dict, actualizar, estado_cambios=None, al_
                 for _claves_prox_key in _claves_prox)
             if _cambio_prox:
                 _p = campos["canal"].page
-                with contextlib.suppress(Exception):
+                with contextlib.suppress(RuntimeError):
                     _bar = ft.SnackBar(content=ft.Text(t("gui_config_se_aplica_proxima")))
                     _p.overlay.append(_bar)
                     _bar.open = True
