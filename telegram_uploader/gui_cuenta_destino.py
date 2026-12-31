@@ -6,6 +6,7 @@ import tempfile
 
 import flet as ft
 
+from telethon.errors import AuthKeyUnregisteredError
 from .constantes import SESSION_NAME
 from .gui_comun import (
     COLOR_ACENTO,
@@ -166,7 +167,13 @@ def _cuenta_seccion(config: dict, estado: ft.Text, actualizar, al_cerrar_sesion=
     ], spacing=4)
 
 
-def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actualizar, marcar_cambios, pendiente: dict) -> ft.Control:  # noqa: C901, E501, PLR0913, PLR0915, PLR0917
+def _manejar_error_temas(exc: Exception, al_cerrar_sesion) -> None:
+    """Si la sesión ya no vale, redirige al asistente."""
+    if isinstance(exc, AuthKeyUnregisteredError) and callable(al_cerrar_sesion):
+        al_cerrar_sesion()
+
+
+def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actualizar, marcar_cambios, pendiente: dict, al_cerrar_sesion=None) -> ft.Control:  # noqa: C901, E501, PLR0913, PLR0915, PLR0917
     """Tarjeta de Destino con avatar, resumen y botón Cambiar (diálogo)."""
     def _leer_canal() -> str:
         return str(pendiente.get("canal", config.get("canal")) or "").strip()
@@ -186,15 +193,12 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
         _leer_nombre(), canal,
         t("gui_dest_guardados"), t("not_configured"))
     tema = _leer_tema()
-    if not tema and config.get("es_foro") and not config.get("tema_id"):
-        tema = t("gui_dest_tema_general")
     avatar = ft.Container(width=44, height=44, border_radius=22,
                           alignment=ft.Alignment(0, 0),
                           clip_behavior=ft.ClipBehavior.HARD_EDGE)
     titulo = ft.Text("", size=15, weight=ft.FontWeight.W_600)
     sub = ft.Text("", size=12,
                   color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE))
-
 
     def _pintar_avatar() -> None:
         foto = ruta_foto_destino(canal)
@@ -231,7 +235,6 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
                 actualizar()
         with contextlib.suppress(RuntimeError):
             asyncio.create_task(_bajar())
-
     campos["canal"].dense = True
     campos["canal"].helper_text = t("gui_canal_manual_ayuda")
 
@@ -320,7 +323,8 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
                 temas = await asyncio.wait_for(
                     sesion_para(validados["api_id"], validados["api_hash"]).con(
                         lambda c: temas_de_destino(c, str(config.get("canal") or ""))), 20)
-            except (ERRORES_RED, asyncio.TimeoutError):
+            except ERRORES_RED as exc:
+                _manejar_error_temas(exc, al_cerrar_sesion)
                 return
             config["temas_cerrados"] = {str(x.id): bool(getattr(x, "cerrado", False)) for x in temas}
             _bloq = tema_bloqueado(config, str(config.get("tema_id") or ""))

@@ -3,7 +3,7 @@ import asyncio
 from dataclasses import dataclass
 
 import flet as ft
-from telethon.errors import PhoneNumberInvalidError, RPCError
+from telethon.errors import AuthKeyUnregisteredError, PhoneNumberInvalidError, RPCError
 
 from .config import guardar_config
 from .errores import ErrorDeUso
@@ -190,7 +190,7 @@ def _mostrar_error_asistente(control: ft.Text, exc: Exception) -> None:
     control.color = ft.Colors.RED
 
 
-ERRORES_RED = (ErrorDeUso, OSError, RuntimeError, ValueError, RPCError, asyncio.TimeoutError)
+ERRORES_RED = (ErrorDeUso, OSError, RuntimeError, ValueError, RPCError, AuthKeyUnregisteredError, asyncio.TimeoutError)
 INTERVALO_REDIBUJO = 0.25  # segundos mínimos entre dos redibujos del progreso
 MAX_EVENTOS = 300  # mensajes que conserva la lista de eventos
 MAX_SEGMENTOS = 75  # máximo de archivos para la barra segmentada
