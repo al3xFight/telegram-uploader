@@ -294,9 +294,8 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
                 campos["canal"].page.update()
         ctrl_t.on_cambio_destino = _al_cambiar_tema
         with contextlib.suppress(RuntimeError):
-            await ctrl_t._cargar_temas(canal_actual, ctrl_t.tema_ticket)  # noqa: SLF001
-        ctrl_t._al_abrir_temas(_e)  # noqa: SLF001
-
+            await ctrl_t.cargar_temas(canal_actual, ctrl_t.tema_ticket)
+        ctrl_t.al_abrir_temas(_e)
     _tema_bloq = tema_bloqueado(config, str(config.get("tema_id") or ""))
     aviso_cerrado = ft.Text(t("aviso_tema_cerrado_corto"), size=12,
                             color=ft.Colors.AMBER, visible=_tema_bloq)
@@ -425,7 +424,7 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
             with contextlib.suppress(RuntimeError):
                 asyncio.create_task(cargar())
         with contextlib.suppress(RuntimeError):
-            ctrl._repintar()  # noqa: SLF001
+            ctrl.repintar()
         if _canal_pres:
             async def _preseleccionar() -> None:
                 for _ in range(40):
@@ -435,8 +434,8 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
                 _d = next((d for d in ctrl.destinos
                            if str(valor_canal(d)).strip() == str(_canal_pres).strip()), None)
                 if _d is not None:
-                    ctrl._elegir(_d)  # noqa: SLF001
-                    ctrl._repintar()  # noqa: SLF001
+                    ctrl.elegir(_d)
+                    ctrl.repintar()
                 else:
                     campos["canal"].value = _canal_pres
             with contextlib.suppress(RuntimeError):
@@ -444,7 +443,7 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
         if (_canal_pres is None and config.get("canal")
                 and config.get("tema_id") is not None):
             with contextlib.suppress(RuntimeError):
-                asyncio.create_task(ctrl._cargar_temas(str(config.get("canal")), ctrl.tema_ticket))  # noqa: SLF001
+                asyncio.create_task(ctrl.cargar_temas(str(config.get("canal")), ctrl.tema_ticket))
         if not config.get("canal_nombre") and config.get("canal"):
             async def _resolver_inicial() -> None:
                 titulo_, tema_ = await _resolver_nombre_destino(config, str(config.get("canal")))
@@ -453,7 +452,7 @@ def _destino_seccion(config: dict, campos: dict, idioma, estado: ft.Text, actual
                 if tema_ and not estado_paso.get("tema_nombre"):
                     estado_paso["tema_nombre"] = tema_
                 with contextlib.suppress(RuntimeError):
-                    ctrl._repintar()  # noqa: SLF001
+                    ctrl.repintar()
             with contextlib.suppress(RuntimeError):
                 asyncio.create_task(_resolver_inicial())
 

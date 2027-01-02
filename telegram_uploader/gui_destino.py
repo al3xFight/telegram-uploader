@@ -88,7 +88,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         self._temas_actuales: list = []
         self.boton_tema = ft.TextButton(
             content=ft.Text(t("gui_dest_tema_general"), size=14, weight=ft.FontWeight.W_600),
-            icon=ft.Icons.LIST, visible=False, on_click=self._al_abrir_temas,
+            icon=ft.Icons.LIST, visible=False, on_click=self.al_abrir_temas,
             tooltip=t("gui_dest_elegir_tema"),
             style=ft.ButtonStyle(
                 color=ft.Colors.ON_SURFACE,
@@ -106,7 +106,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         ])
         self.incluir.on_change = self._al_cambiar_vista
         self.buscador.on_change = self._al_cambiar_vista
-        self._repintar()
+        self.repintar()
         ctx.estado_paso["cargar_destinos"] = self._cargar
         ctx.campos["canal"].on_change = self._al_escribir
 
@@ -119,12 +119,12 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
             await asyncio.sleep(0.3)
 
     def _al_cambiar_vista(self, _ev) -> None:
-        self._repintar()
+        self.repintar()
         self.ctx.page.update()
 
     def _elegir_tipo(self, tipo: str) -> None:
         self.tipo_activo = tipo
-        self._repintar()
+        self.repintar()
         self.ctx.page.update()
 
     def _escribir_manual(self, _ev) -> None:
@@ -162,7 +162,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
             return
         self.lista.controls = [
             _tarjeta_destino(
-                d, actual == valor_canal(d), self._elegir, valor_canal(d) == self.ultimo_guardado,
+                d, actual == valor_canal(d), self.elegir, valor_canal(d) == self.ultimo_guardado,
                 self._permiso_para(valor_canal(d)),
                 on_tema=(lambda _e, _d=d: asyncio.create_task(self._abrir_temas_de(_d))),
                 tema_actual=str(self.ctx.estado_paso.get("tema_nombre") or ""),
@@ -193,7 +193,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         if abrir_manual(self.cargados, sum(1 for d in visibles if d.tipo in ("canal", "grupo"))):
             self.manual.expanded = True
 
-    def _repintar(self) -> None:
+    def repintar(self) -> None:
         actual = str(self.ctx.campos["canal"].value or "").strip()
         visibles = self._visibles()
         self._pintar_lista(visibles, actual)
@@ -221,10 +221,10 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
                 self.ultimo_guardado = valor_canal(_d)
                 if getattr(_d, "foro", False) and _tid:
                     self.ctx.estado_paso["tema_objetivo"] = _tid
-                self._elegir(_d)
+                self.elegir(_d)
                 self._excepcion_primero = valor_canal(_d)
                 with contextlib.suppress(RuntimeError):
-                    self._repintar()
+                    self.repintar()
             _activo = (valor_canal(d) == str(self.ultimo_guardado or ""))
             controles.append(ft.Chip(
                 label=ft.Text(texto),
@@ -264,15 +264,15 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         if callable(self.on_cambio_destino):
             self.on_cambio_destino(None)
         with contextlib.suppress(RuntimeError):
-            self._repintar()
+            self.repintar()
         self.ctx.page.update()
 
     async def _abrir_temas_de(self, destino) -> None:
         self._preparar_tema(destino)
-        await self._cargar_temas(valor_canal(destino), self.tema_ticket)
-        self._al_abrir_temas(None)
+        await self.cargar_temas(valor_canal(destino), self.tema_ticket)
+        self.al_abrir_temas(None)
 
-    def _al_abrir_temas(self, _ev=None) -> None:
+    def al_abrir_temas(self, _ev=None) -> None:
         page = self.ctx.page
         buscador = ft.TextField(hint_text=t("gui_dest_buscar_tema"), dense=True, expand=True)
         contador = ft.Text("", size=12, color=ft.Colors.with_opacity(0.6, ft.Colors.ON_SURFACE))
@@ -282,7 +282,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
             dialogo.open = False
             self._al_elegir_tema(tid, nombre)
             with contextlib.suppress(RuntimeError):
-                self._repintar()
+                self.repintar()
             page.update()
 
         def _cerrar() -> None:
@@ -362,7 +362,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         if nuevo_id:
             self.ctx.estado_paso["tema_objetivo"] = str(nuevo_id)
             cerrar()
-            await self._cargar_temas(valor, self.tema_ticket)
+            await self.cargar_temas(valor, self.tema_ticket)
 
     def _mostrar_temas(self, valor: str, temas: list) -> None:
         self._temas_actuales = [(str(tid if tid is not None else ""), titulo)
@@ -388,13 +388,13 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         self.ctx.config["tema_nombre"] = self.ctx.estado_paso["tema_nombre"]
         self.ctx.config["tema_bloqueado"] = tema_bloqueado(self.ctx.config, elegido)
         with contextlib.suppress(RuntimeError):
-            self._repintar()
+            self.repintar()
         self.boton_tema.visible = True
         self.boton_tema.content = ft.Text(nombre or t("gui_dest_tema_general"), size=14, weight=ft.FontWeight.W_600)
         self._actualizar_subiras()
         self.ctx.page.update()
 
-    async def _cargar_temas(self, valor: str, mi: int) -> None:
+    async def cargar_temas(self, valor: str, mi: int) -> None:
         try:
             await self._esperar_carga()
             async with self.candado:
@@ -420,7 +420,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         self.ctx.estado_paso["es_foro"] = bool(getattr(destino, "foro", False))
         self.ctx.estado_paso["temas_cerrados"] = {}
         if getattr(destino, "foro", False):
-            asyncio.create_task(self._cargar_temas(valor_canal(destino), self.tema_ticket))
+            asyncio.create_task(self.cargar_temas(valor_canal(destino), self.tema_ticket))
 
     # ---- destino manual
     async def _completar_manual(self, nuevo) -> None:
@@ -433,7 +433,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         if completo == nuevo or str(self.ctx.campos["canal"].value or "").strip() != valor_canal(nuevo):
             return
         self.manuales[:] = [completo if valor_canal(x) == valor_canal(nuevo) else x for x in self.manuales]
-        self._elegir(completo)
+        self.elegir(completo)
         self.ctx.page.update()
 
     def _usar_manual(self, _ev) -> None:
@@ -442,12 +442,12 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
             return
         existente = buscar_en_lista(self.destinos, reconocido_ok.valor)
         if existente is not None:
-            self._elegir(existente)
+            self.elegir(existente)
             self.ctx.page.update()
             return
         nuevo = destino_desde_manual(reconocido_ok)
         self.manuales[:] = [x for x in self.manuales if valor_canal(x) != valor_canal(nuevo)] + [nuevo]
-        self._elegir(nuevo)
+        self.elegir(nuevo)
         asyncio.create_task(self._completar_manual(nuevo))
         self.ctx.page.update()
 
@@ -509,13 +509,13 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
             asyncio.create_task(self._verificar(valor, self.ticket, espera, origen))
 
     # ---- elegir y escribir
-    def _elegir(self, destino) -> None:
+    def elegir(self, destino) -> None:
         self._excepcion_primero = ""
         self.ctx.campos["canal"].value = valor_canal(destino)
         self.ctx.estado_paso["destino_nombre"] = destino.titulo
         self._programar_verificacion(valor_canal(destino), 0, "lista")
         self._preparar_tema(destino)
-        self._repintar()
+        self.repintar()
         self.on_cambio_destino(None)
 
     def _al_escribir(self, ev) -> None:
@@ -524,7 +524,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         self._temas_actuales = []
         self.ctx.estado_paso["tema_id"] = None
         self._programar_verificacion(str(self.ctx.campos["canal"].value or "").strip(), 0.8, "manual")
-        self._repintar()
+        self.repintar()
         self.on_cambio_destino(ev)
 
     # ---- carga de la lista
@@ -532,12 +532,12 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
         self.destinos[:] = nueva
         self.cargados = True
         self.estado.value = "" if nueva else t("gui_dest_empty")
-        self._repintar()
+        self.repintar()
         self.ctx.page.update()
 
     def _al_fotos(self, nuevas: dict) -> None:
         self.destinos[:] = aplicar_fotos(self.destinos, nuevas)
-        self._repintar()
+        self.repintar()
         self.ctx.page.update()
 
     async def _cargar(self, _ev=None) -> None:
@@ -560,7 +560,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
                 self.destinos[:] = guardados
             else:
                 self.lista.controls = []
-            self._repintar()
+            self.repintar()
             self.ctx.page.update()
             encontrados = await self._con_sesion(validados, lambda c: listar_destinos(
                 c, incluir_miembro=True, carpeta_fotos=carpeta_fotos_destinos(),
@@ -572,7 +572,7 @@ class ControladorDestino:  # noqa: PLR0904 - un método por evento de la pantall
             self.destinos[:] = encontrados
             self.cargados = True
             self.estado.value = "" if encontrados else t("gui_dest_empty")
-            self._repintar()
+            self.repintar()
         self.ctx.page.update()
 
     def construir(self) -> ft.Container:

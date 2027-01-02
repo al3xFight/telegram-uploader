@@ -17,7 +17,7 @@ def test_crear_tema_recarga_la_lista(monkeypatch):
                                campos={"canal": SimpleNamespace(value="@falso")})
     ctrl.tema_ticket = 3
     ctrl._con_sesion = AsyncMock(return_value=99)
-    ctrl._cargar_temas = AsyncMock()
+    ctrl.cargar_temas = AsyncMock()
     asyncio.run(ctrl._crear_tema_desde_dialogo(
         SimpleNamespace(value="Nuevo"), SimpleNamespace(visible=False), lambda: None))
-    ctrl._cargar_temas.assert_awaited_once_with("@falso", 3)
+    ctrl.cargar_temas.assert_awaited_once_with("@falso", 3)
