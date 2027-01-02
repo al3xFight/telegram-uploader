@@ -1208,6 +1208,7 @@ class PantallaSubida:
             control.bgcolor = COLOR_ACENTO
             control.content = ft.Text(inicial, size=12, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE)
     def _usar_destino_previo(self, _evento) -> None:
+        """Preselecciona el destino anterior y abre el diálogo de cambiar destino."""
         if not self._destino_previo:
             return
         canal_previo, _, tema_previo = str(self._destino_previo).partition("#")
@@ -1222,33 +1223,6 @@ class PantallaSubida:
             with contextlib.suppress(RuntimeError):
                 _b.on_click(None)
         return
-        self.config["canal"] = canal_previo
-        self.config["tema_id"] = tema_previo
-        self.config["tema_nombre"] = ""
-        self.config["canal_nombre"] = ""
-        try:
-            guardar_config(self.config)
-        except OSError as exc:
-            log.debug("No se pudo guardar el destino: %s", exc)
-        self.fila_previo.visible = False
-        self._ticket_resumen += 1
-        tarea_res = getattr(self, "_tarea_resumen", None)
-        if tarea_res is not None and not tarea_res.done():
-            tarea_res.cancel()
-        tarea_tit = getattr(self, "_tarea_titulo", None)
-        if tarea_tit is not None and not tarea_tit.done():
-            tarea_tit.cancel()
-        tarea_foto = getattr(self, "_tarea_foto", None)
-        if tarea_foto is not None and not tarea_foto.done():
-            tarea_foto.cancel()
-        self._estado_archivo = {}
-        self.seleccionados = set()
-        self._ya_historial = 0
-        self._total_historial = 0
-        self.refrescar_contexto()
-        self._iniciar_conteo_carpeta()
-        self.dibujar(self._estado_actual or ReporteEstado(self.dibujar).estado, forzar=True)
-        self.page.update()
     def _construir_vista(self) -> ft.Column:
         fila_destino = [
             self.destino_avatar,
