@@ -21,7 +21,7 @@ def _enviar(monkeypatch, opciones):
 
     monkeypatch.setattr(subida, "upload_file_paralelo", falso)
     cliente = _Cliente()
-    ctx = SimpleNamespace(client=cliente, destino="d")
+    ctx = SimpleNamespace(client=cliente, destino="d", pausa=None)
     meta = SimpleNamespace(atributos=[], mime_type=None, es_video=False, miniatura=None)
     ok = asyncio.run(enviar_con_reintentos(ctx, opciones, Path("a.mp4"), meta, None))
     return ok, cliente.llamadas

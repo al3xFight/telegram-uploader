@@ -4,10 +4,10 @@ import contextlib
 
 import flet as ft
 
+from .constantes import LIMITE_CAPTION_GRATIS
 from .config import cargar_config
 from .gui_comun import (
     IDIOMAS,
-    LIMITE_CAPTION_GRATIS,
     _ESTADO_SUBIDA,
     _campo_en_rejilla,
     _seccion_desplegable,

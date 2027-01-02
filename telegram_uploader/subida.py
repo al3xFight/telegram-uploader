@@ -17,10 +17,14 @@ from telethon.tl.types import DocumentAttributeVideo, InputFileBig
 
 from .consola import log
 from .constantes import (
+    ESPERA_BASE_REINTENTO,
     EXTENSIONES_VIDEO,
+    LIMITE_CAPTION_GRATIS,
+    LIMITE_CAPTION_PREMIUM,
     MAX_REINTENTOS_ERROR,
     MAX_REINTENTOS_FLOOD,
     SESSION_NAME,
+    TAMANO_PARTE,
     UMBRAL_ARCHIVO_GRANDE,
 )
 from .errores import ErrorDeUso
@@ -110,7 +114,7 @@ async def upload_file_paralelo(client, ruta: Path, chunks_paralelos: int,  # noq
     if file_size <= UMBRAL_ARCHIVO_GRANDE or chunks_paralelos <= 1:
         return await client.upload_file(str(ruta), part_size_kb=512, progress_callback=progress_callback)
 
-    part_size = 512 * 1024
+    part_size = TAMANO_PARTE
     part_count = (file_size + part_size - 1) // part_size
     estado = preparar_estado(estado, part_count)
 
@@ -145,9 +149,6 @@ async def upload_file_paralelo(client, ruta: Path, chunks_paralelos: int,  # noq
         # Al reanudar, la barra de progreso arranca en lo que ya estaba subido.
         await avisar_progreso(progress_callback, subido, file_size)
 
-    async def _esperar_pausa_obj() -> None:
-        if pausa is not None:
-            await pausa.wait()
 
     cola: asyncio.Queue = asyncio.Queue()
     for idx in pendientes:
@@ -159,7 +160,7 @@ async def upload_file_paralelo(client, ruta: Path, chunks_paralelos: int,  # noq
                 idx = cola.get_nowait()
             except asyncio.QueueEmpty:
                 return
-            await _esperar_pausa_obj()
+            await _esperar_pausa(pausa)
             await subir_parte(idx)
 
     tareas = [asyncio.ensure_future(trabajador())
@@ -237,9 +238,8 @@ def preparar_medios(ruta: Path) -> MetadatosArchivo:
 
 
 
-async def _esperar_pausa(ctx: ContextoSubida) -> None:
+async def _esperar_pausa(pausa) -> None:
     """Si la subida está en pausa, espera hasta que se reanude."""
-    pausa = getattr(ctx, "pausa", None)
     if pausa is not None:
         await pausa.wait()
 
@@ -283,7 +283,7 @@ async def enviar_con_reintentos(ctx: ContextoSubida, opciones: OpcionesSubida, r
     if estado is None:
         estado = EstadoSubida()
     while True:
-        await _esperar_pausa(ctx)
+        await _esperar_pausa(ctx.pausa)
         try:
             handle = await upload_file_paralelo(
                 ctx.client, ruta, opciones.chunks_paralelos, progreso, estado,
@@ -291,7 +291,7 @@ async def enviar_con_reintentos(ctx: ContextoSubida, opciones: OpcionesSubida, r
             _fecha = datetime.now().strftime("%d %b %Y")
             _caption = render_plantilla(
                 opciones.plantilla, ruta.name, ruta.parent.name, _fecha,
-                limite=4096 if opciones.premium else 1024)
+                limite=LIMITE_CAPTION_PREMIUM if opciones.premium else LIMITE_CAPTION_GRATIS)
             _msg = await ctx.client.send_file(
                 ctx.destino,
                 file=handle,
@@ -322,7 +322,7 @@ async def enviar_con_reintentos(ctx: ContextoSubida, opciones: OpcionesSubida, r
             if intentos_error > MAX_REINTENTOS_ERROR:
                 log.error(t("err_persistent", nombre=ruta.name, error=e))
                 return False
-            espera = 5 * intentos_error
+            espera = ESPERA_BASE_REINTENTO * intentos_error
             log.warning(t("warn_retry", nombre=ruta.name, error=e,
                           intento=intentos_error, maximo=MAX_REINTENTOS_ERROR, espera=espera))
             _emitir_evento(ctx, EventoArchivo(str(ruta), "reintento", 0, 0,
@@ -351,7 +351,7 @@ async def finalizar_subida(ctx: ContextoSubida, opciones: OpcionesSubida, ruta: 
 
 async def subir_archivo(ctx: ContextoSubida, opciones: OpcionesSubida, ruta: Path):
     async with ctx.semaforo:
-        await _esperar_pausa(ctx)
+        await _esperar_pausa(ctx.pausa)
         tamano_bytes = await asyncio.to_thread(tamano_archivo, ruta)
         tamano_mb = tamano_bytes / (1024 * 1024)
         log.info(t("log_uploading", nombre=ruta.name, mb=tamano_mb), extra={"tipo": "subiendo"})

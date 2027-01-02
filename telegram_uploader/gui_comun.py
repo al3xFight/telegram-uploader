@@ -27,7 +27,6 @@ _DESTINO_PRESELECCIONADO = {"canal": "", "tema_id": "", "tema_nombre": ""}
 _ABRIR_CAMBIAR = {"abrir": False}
 _BOTON_CAMBIAR = {}
 ANCHO_ASISTENTE = 560
-LIMITE_CAPTION_GRATIS = 1024
 MAX_NOMBRES_AVISO = 5
 
 

@@ -94,7 +94,7 @@ def _archivo_grande(tmp_path):
 
 
 def _enviar(cliente, ruta):
-    ctx = SimpleNamespace(client=cliente, destino="destino")
+    ctx = SimpleNamespace(client=cliente, destino="destino", pausa=None)
     return asyncio.run(subida.enviar_con_reintentos(
         ctx, subida.OpcionesSubida(), ruta, subida.MetadatosArchivo(), None))
 
