@@ -2,6 +2,13 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
+## [No publicado]
+
+### Cambiado
+- Al elegir el destino anterior en la ventana se elimina un bloque de código que ya no se ejecutaba (resto de una forma anterior de hacerlo).
+- La pantalla de Ajustes deja de usar métodos internos del controlador de destino: esos métodos pasan a ser públicos.
+
+
 ## [1.6.1] - 2026-12-31
 
 ### Corregido
