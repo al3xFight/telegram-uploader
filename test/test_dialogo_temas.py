@@ -17,8 +17,8 @@ def _abrir(permite_crear=True):
     ctrl.tema_ticket = 0
     ctrl.elegidos = []
     ctrl._al_elegir_tema = lambda tid, nombre: ctrl.elegidos.append((tid, nombre))
-    ctrl._repintar = lambda: None
-    ctrl._al_abrir_temas()
+    ctrl.repintar = lambda: None
+    ctrl.al_abrir_temas()
     dialogo = page.overlay[0]
     buscador, contador, lista, bloque = dialogo.content.content.controls
     return SimpleNamespace(ctrl=ctrl, dialogo=dialogo, buscador=buscador,
